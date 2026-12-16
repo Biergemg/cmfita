@@ -15,9 +15,27 @@ const nextConfig: NextConfig = {
   // páginas legales propias de Imperpre. Las rutas de cmfita.com no cambian.
   async redirects() {
     const imperpreHost = [{ type: "host" as const, value: "imperpre\\..*" }];
+    // Solo en cmfita.com: direcciones viejas que Search Console reporta como 404 (rutas sin idioma y slugs en español
+    // bajo /en). Se mandan a la página vigente con redirección permanente.
+    const legacyCorporate = [
+      { source: "/blog", destination: "/es/blog" },
+      { source: "/blog/:slug", destination: "/es/blog/:slug" },
+      { source: "/services", destination: "/es/services" },
+      { source: "/services/:slug", destination: "/es/services/:slug" },
+      { source: "/team", destination: "/es/team" },
+      { source: "/privacy", destination: "/es/privacy" },
+      { source: "/terms", destination: "/es/terms" },
+      { source: "/cookies", destination: "/es/cookies" },
+      { source: "/en/services/mantenimiento-refuerzo", destination: "/en/services/maintenance-reinforcement" },
+      { source: "/en/services/fabricacion-estructural", destination: "/en/services/structural-fabrication" },
+      { source: "/en/services/instalacion-estructural", destination: "/en/services/structural-installation" },
+      { source: "/en/blog/licitaciones-industriales-proveedor", destination: "/es/blog/licitaciones-industriales-proveedor" },
+      { source: "/en/blog/infraestructura-industrial-mantenimiento", destination: "/es/blog/infraestructura-industrial-mantenimiento" },
+    ].map((rule) => ({ ...rule, missing: imperpreHost, permanent: true }));
     return [
       { source: "/:locale(es|en)/privacy", has: imperpreHost, destination: "/es/privacidad", permanent: true },
       { source: "/:locale(es|en)/terms", has: imperpreHost, destination: "/es/terminos", permanent: true },
+      ...legacyCorporate,
     ];
   },
   async headers() {

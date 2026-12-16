@@ -37,6 +37,16 @@ const teko = Teko({
   fallback: ["Arial Narrow", "Arial", "sans-serif"],
 });
 
+// Mismo horario que el Perfil de Empresa en Google: lunes a sábado de 8:00 a 18:00.
+const corporateOpeningHours = [
+  {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    opens: "08:00",
+    closes: "18:00",
+  },
+];
+
 function getSchema(host: string | null, imperpre: boolean, locale: string) {
   const siteUrl = getRuntimeSiteUrl(host);
   const localeUrl = `${siteUrl}/${locale}`;
@@ -114,6 +124,7 @@ function getSchema(host: string | null, imperpre: boolean, locale: string) {
         description: siteTagline,
         areaServed: "Mexico",
         address: { "@type": "PostalAddress", ...postalAddress },
+        openingHoursSpecification: corporateOpeningHours,
       },
       {
         "@type": "ConstructionCompany",
@@ -134,6 +145,7 @@ function getSchema(host: string | null, imperpre: boolean, locale: string) {
         ],
         description: siteTagline,
         address: { "@type": "PostalAddress", ...postalAddress },
+        openingHoursSpecification: corporateOpeningHours,
       },
     ],
   };
