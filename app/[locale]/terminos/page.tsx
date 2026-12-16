@@ -7,7 +7,7 @@ import { ImperpreFooter } from "@/components/imperpre/Footer";
 export const metadata: Metadata = {
   title: "Términos y condiciones | Imperpre",
   description:
-    "Términos y condiciones de uso del sitio Imperpre y criterios generales para solicitudes, visitas técnicas, cotizaciones y servicios de impermeabilización para escuelas privadas.",
+    "Términos y condiciones de uso del sitio Imperpre y criterios generales para solicitudes, visitas técnicas, cotizaciones y servicios de impermeabilización para empresas e instituciones.",
   alternates: { canonical: "/es/terminos" },
   openGraph: { type: "website", locale: "es_MX", siteName: "Imperpre", url: "/es/terminos", title: "Términos y condiciones | Imperpre" },
   robots: { index: true, follow: true },

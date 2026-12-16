@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { buildValuationMessage, isOutOfScope, missingAnswers, valuation, valuationUrl } from "@/components/imperpre/content";
 import styles from "@/components/imperpre/imperpre.module.css";
 import { WhatsappIcon } from "@/components/ui/WhatsappIcon";
-import { trackWhatsappClick } from "@/lib/analytics";
+import { trackLead, trackWhatsappClick } from "@/lib/analytics";
 import { contactEmail, contactPhone } from "@/lib/site";
 
 type Choice = { name: string; prefix: string; legend: string; options: readonly string[]; value?: string; set: (v: string) => void };
@@ -39,6 +40,7 @@ export function Valuation() {
   const [active, setActive] = useState<string>();
   const [tried, setTried] = useState(false);
   const errRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   const input = { company: company.trim(), who: who.trim(), propertyType, municipality, roof, size, active };
   const message = buildValuationMessage(input);
@@ -61,6 +63,20 @@ export function Valuation() {
       return;
     }
     trackWhatsappClick("valoracion");
+    // Se registra la solicitud antes de que la persona envíe el WhatsApp; keepalive la completa aunque cambie de página.
+    const utm: Record<string, string> = {};
+    new URLSearchParams(window.location.search).forEach((v, k) => {
+      if (k.startsWith("utm_") || k === "fbclid") utm[k] = v.slice(0, 200);
+    });
+    const eventId = crypto.randomUUID();
+    fetch("/api/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...input, outOfScope, page: window.location.pathname, utm }),
+      keepalive: true,
+    }).catch(() => undefined);
+    trackLead("valoracion", eventId);
+    window.setTimeout(() => router.push("/es/gracias"), 400);
   };
 
   return (
