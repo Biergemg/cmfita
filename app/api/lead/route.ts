@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
 import { imperpreLeadSchema, leadSummary } from "@/lib/lead";
+import { hasLeadWebhook, sendLeadWebhook } from "@/lib/lead-webhook";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 // Registro de solicitudes de revisión de Imperpre. Se llama antes de abrir WhatsApp, para que ninguna solicitud dependa
@@ -51,7 +52,8 @@ export async function POST(request: Request) {
   const from = process.env.CONTACT_FROM_EMAIL;
   const tasks: Array<Promise<void>> = [];
 
-  if (resend && to && from) {
+  // Con el receptor de la hoja configurado, él manda el aviso a Gmail; Resend queda solo como respaldo sin hoja.
+  if (resend && to && from && !hasLeadWebhook()) {
     tasks.push(
       resend.emails
         .send({ from, to: [to], subject: `Imperpre · solicitud de revisión · ${lead.company}`, text: leadSummary(lead, id, receivedAt) })
@@ -62,17 +64,27 @@ export async function POST(request: Request) {
     );
   }
 
-  const webhook = process.env.LEAD_WEBHOOK_URL;
-  if (webhook) {
+  if (hasLeadWebhook()) {
+    const utm = lead.utm ? Object.entries(lead.utm).map(([k, v]) => `${k}=${v}`).join(" ") : "";
     tasks.push(
-      fetch(webhook, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, receivedAt, ...lead }),
-        signal: AbortSignal.timeout(5000),
-      }).then((r) => {
-        if (!r.ok) throw new Error(`webhook ${r.status}`);
-        saved.push("sheet");
+      sendLeadWebhook({
+        site: "Imperpre",
+        subject: `Imperpre · solicitud de revisión · ${lead.company}`,
+        text: leadSummary(lead, id, receivedAt),
+        fields: {
+          empresa: lead.company,
+          contacto: lead.who,
+          tipo: lead.propertyType || "",
+          ubicacion: lead.municipality || "",
+          superficie: lead.size || "",
+          detalle: `Azotea: ${lead.roof || "N/D"} · Goteras: ${lead.active || "N/D"} · Sigue por WhatsApp`,
+          fueraDeAlcance: lead.outOfScope ? "sí" : "no",
+          pagina: lead.page || "",
+          utm,
+          id,
+        },
+      }).then(() => {
+        saved.push("sheet", "gmail");
       }),
     );
   }
