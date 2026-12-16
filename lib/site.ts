@@ -35,7 +35,9 @@ export const postalAddress = {
 export function isImperpreHost(host: string | null | undefined): boolean {
   if (!host) return false;
   const normalized = host.toLowerCase();
-  return normalized === "imperpre.cmfita.com" || normalized.startsWith("imperpre.");
+  if (normalized === "imperpre.cmfita.com" || normalized.startsWith("imperpre.")) return true;
+  // Vistas previas de Vercel de ramas imperpre/*: su dirección de rama es cmfita-git-imperpre-…vercel.app.
+  return normalized.endsWith(".vercel.app") && normalized.includes("-git-imperpre-");
 }
 
 export function getSiteUrl(): string | null {
