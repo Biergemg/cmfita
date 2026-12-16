@@ -15,6 +15,10 @@ export const imperpreLeadSchema = z.object({
   page: z.string().trim().max(200).optional(),
   utm: z.record(z.string(), z.string().max(200)).optional(),
   website: z.string().max(0).optional().or(z.literal("")),
+  // Mismo identificador que el evento Lead del Pixel, para que Meta no lo cuente dos veces.
+  eventId: z.string().trim().max(64).regex(/^[A-Za-z0-9-]+$/).optional(),
+  // true solo si el visitante aceptó la medición (banner de cookies). Sin esto no se manda nada a Meta.
+  consent: z.boolean().optional(),
 });
 
 export type ImperpreLead = z.infer<typeof imperpreLeadSchema>;

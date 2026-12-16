@@ -83,6 +83,12 @@ export function ImperpreCookiesPolicy() {
                 seguimiento. Después puedes seguir la conversación por WhatsApp, servicio que se rige por sus propias
                 condiciones y aviso de privacidad.
               </p>
+              <p className="mt-3 text-industrial-400">
+                Si aceptaste la medición, al enviar el formulario nuestro servidor también avisa a Meta de la solicitud con
+                datos técnicos de la visita (dirección IP, navegador, página y los identificadores de las cookies de Meta), y
+                puede mandar un segundo aviso si la solicitud se convierte en proyecto. El detalle está en el aviso de
+                privacidad. Si rechazaste la medición, no se manda nada a Meta.
+              </p>
             </section>
 
             <section>

@@ -196,6 +196,15 @@ export default function PrivacidadPage() {
                 cifrado. Si usted la rechaza, no se carga ninguno de los dos. Puede cambiar su decisión en cualquier
                 momento desde «Preferencias de cookies» en el pie de página.
               </p>
+              <p className="mb-3 text-industrial-400">
+                Si aceptó la medición y envía el formulario de revisión, nuestro servidor también avisa a Meta de esa
+                solicitud mediante su API de conversiones, con datos técnicos de la visita: dirección IP, tipo de navegador,
+                página de origen y los identificadores de las cookies de Meta. No se envían su nombre, su empresa ni lo que
+                escribió en el formulario. Esos datos técnicos se guardan junto con su solicitud en nuestra hoja de cálculo.
+                Si después su solicitud resulta en un proyecto viable o contratado, podemos enviar a Meta un segundo aviso
+                con esos mismos datos y, si usted nos dio su teléfono, ese número en formato cifrado, para que Meta muestre
+                nuestros anuncios a empresas parecidas. Si rechazó la medición, no se envía nada de esto a Meta.
+              </p>
               <p className="text-industrial-400">
                 El detalle de las tecnologías utilizadas está en la{" "}
                 <Link href="/es/cookies" className="text-steel-light underline decoration-industrial-600 underline-offset-2">

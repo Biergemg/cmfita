@@ -3,6 +3,7 @@ import { Resend } from "resend";
 
 import { imperpreLeadSchema, leadSummary } from "@/lib/lead";
 import { hasLeadWebhook, sendLeadWebhook } from "@/lib/lead-webhook";
+import { fbcFrom, hasMetaCapi, readCookie, sendMetaEvents } from "@/lib/meta-capi";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 // Registro de solicitudes de revisión de Imperpre. Se llama antes de abrir WhatsApp, para que ninguna solicitud dependa
@@ -10,6 +11,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 // - Registro en los logs del servidor (siempre).
 // - Correo con Resend: RESEND_API_KEY, CONTACT_FROM_EMAIL y LEAD_TO_EMAIL (o CONTACT_TO_EMAIL).
 // - Webhook para guardar en una hoja de cálculo (por ejemplo, un Apps Script): LEAD_WEBHOOK_URL.
+// - API de conversiones de Meta (evento Lead desde el servidor, solo con permiso de medición): META_CAPI_TOKEN.
 // Si ningún destino responde, la persona igual continúa a WhatsApp; la respuesta indica qué se guardó.
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
@@ -64,6 +66,38 @@ export async function POST(request: Request) {
     );
   }
 
+  // Datos para la API de conversiones de Meta, solo si el visitante aceptó la medición. Se guardan en la hoja para poder
+  // avisar a Meta después, cuando la solicitud se marque como calificada.
+  let metaData = "";
+  if (lead.consent) {
+    const cookies = request.headers.get("cookie");
+    const host = request.headers.get("host") || "imperpre.cmfita.com";
+    const meta = {
+      e: lead.eventId,
+      fbp: readCookie(cookies, "_fbp"),
+      fbc: fbcFrom(readCookie(cookies, "_fbc"), lead.utm?.fbclid),
+      ip: getIp(request),
+      ua: request.headers.get("user-agent")?.slice(0, 400) || undefined,
+      url: `https://${host}${lead.page || "/es"}`,
+    };
+    metaData = JSON.stringify(meta);
+    if (hasMetaCapi()) {
+      tasks.push(
+        sendMetaEvents([
+          {
+            eventName: "Lead",
+            eventId: lead.eventId,
+            sourceUrl: meta.url,
+            user: { ip: meta.ip, userAgent: meta.ua, fbp: meta.fbp, fbc: meta.fbc, externalId: id },
+            customData: { content_name: "valoracion" },
+          },
+        ]).then(() => {
+          saved.push("meta");
+        }),
+      );
+    }
+  }
+
   if (hasLeadWebhook()) {
     const utm = lead.utm ? Object.entries(lead.utm).map(([k, v]) => `${k}=${v}`).join(" ") : "";
     tasks.push(
@@ -82,6 +116,7 @@ export async function POST(request: Request) {
           pagina: lead.page || "",
           utm,
           id,
+          datosMeta: metaData,
         },
       }).then(() => {
         saved.push("sheet", "gmail");

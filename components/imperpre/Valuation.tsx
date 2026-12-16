@@ -7,7 +7,7 @@ import { useRef, useState } from "react";
 import { buildValuationMessage, isOutOfScope, missingAnswers, valuation, valuationUrl } from "@/components/imperpre/content";
 import styles from "@/components/imperpre/imperpre.module.css";
 import { WhatsappIcon } from "@/components/ui/WhatsappIcon";
-import { trackLead, trackWhatsappClick } from "@/lib/analytics";
+import { hasConsent, trackLead, trackWhatsappClick } from "@/lib/analytics";
 import { contactEmail, contactPhone } from "@/lib/site";
 
 type Choice = { name: string; prefix: string; legend: string; options: readonly string[]; value?: string; set: (v: string) => void };
@@ -72,7 +72,7 @@ export function Valuation() {
     fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...input, outOfScope, page: window.location.pathname, utm }),
+      body: JSON.stringify({ ...input, outOfScope, page: window.location.pathname, utm, eventId, consent: hasConsent() }),
       keepalive: true,
     }).catch(() => undefined);
     trackLead("valoracion", eventId);

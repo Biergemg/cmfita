@@ -44,7 +44,7 @@ export function trackLead(location = "general", eventId?: string): void {
 }
 
 // Consentimiento vigente, sin depender de que Google Analytics haya cargado (el Pixel de Meta usa la misma decisión).
-function hasConsent(): boolean {
+export function hasConsent(): boolean {
   if (typeof window === "undefined") return false;
   try {
     return window.localStorage.getItem("fita-analytics-consent") === "granted";
