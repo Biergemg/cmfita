@@ -26,7 +26,7 @@ export default function PrivacidadPage() {
             <h1 className="mb-3 text-3xl font-bold text-steel-light md:text-4xl">
               Aviso de privacidad
             </h1>
-            <p className="text-sm text-industrial-500">Última actualización: 15 de noviembre de 2026</p>
+            <p className="text-sm text-industrial-500">Última actualización: 16 de diciembre de 2026</p>
           </div>
 
           {/* Intro */}
@@ -183,14 +183,18 @@ export default function PrivacidadPage() {
                 5.1 Formulario de revisión, cookies y medición
               </h2>
               <p className="mb-3 text-industrial-400">
-                El formulario de solicitud de revisión no envía sus datos a nuestro servidor: arma un mensaje en su
-                navegador, que usted puede revisar, y solo se comparte si decide abrirlo y enviarlo por WhatsApp.
+                El formulario de solicitud de revisión envía los datos que usted escribe (empresa, contacto y datos del
+                inmueble) a Construcción y Mantenimientos FITA, que los guarda en una hoja de cálculo y los recibe por
+                correo electrónico para dar seguimiento a su solicitud. Después puede continuar la conversación por WhatsApp.
               </p>
               <p className="mb-3 text-industrial-400">
-                El sitio guarda en su navegador su decisión sobre la medición. Solo si usted la acepta, se carga
-                Google Analytics 4, que utiliza cookies para medir visitas y clics de contacto de forma agregada. El
-                sitio no tiene instalado Meta Pixel. Puede cambiar su decisión en cualquier momento desde
-                «Preferencias de cookies» en el pie de página.
+                El sitio guarda en su navegador su decisión sobre la medición. Solo si usted la acepta, se cargan
+                Google Analytics 4, que utiliza cookies para medir visitas y clics de contacto de forma agregada, y el
+                Pixel de Meta (Meta Platforms, Inc.), que utiliza cookies para medir las visitas y solicitudes que llegan
+                desde nuestros anuncios en Facebook e Instagram y para mostrar esos anuncios a personas con más
+                probabilidad de interés. Meta puede asociar la visita con una cuenta de Meta usando datos en formato
+                cifrado. Si usted la rechaza, no se carga ninguno de los dos. Puede cambiar su decisión en cualquier
+                momento desde «Preferencias de cookies» en el pie de página.
               </p>
               <p className="text-industrial-400">
                 El detalle de las tecnologías utilizadas está en la{" "}

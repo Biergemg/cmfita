@@ -5,7 +5,7 @@ import { ImperpreNavbar } from "@/components/imperpre/Navbar";
 import { CookiePrefsButton } from "@/components/imperpre/CookiePrefsButton";
 
 // Política de cookies de Imperpre: describe solo lo que el sitio usa realmente (consentimiento en almacenamiento local
-// y Google Analytics 4 tras aceptar). No hay Meta Pixel ni otras etiquetas de seguimiento instaladas.
+// y, tras aceptar, Google Analytics 4 y el Pixel de Meta). No hay otras etiquetas de seguimiento instaladas.
 export const imperpreCookiesMeta = {
   title: "Política de cookies | Imperpre",
   description:
@@ -26,6 +26,13 @@ const rows = [
     purpose: "Medir visitas y clics en los botones de contacto de forma agregada, para mejorar el sitio.",
     when: "Solo después de que pulses «Aceptar». Si rechazas, no se cargan.",
   },
+  {
+    name: "_fbp (Pixel de Meta)",
+    kind: "Cookie del Pixel de Meta (Meta Platforms, Inc.)",
+    purpose:
+      "Medir las visitas y las solicitudes de revisión que llegan desde nuestros anuncios en Facebook e Instagram, y mostrar esos anuncios a personas con más probabilidad de interés. Meta puede asociar la visita con una cuenta de Meta usando datos en formato cifrado.",
+    when: "Solo después de que pulses «Aceptar». Si rechazas, no se carga.",
+  },
 ];
 
 export function ImperpreCookiesPolicy() {
@@ -37,7 +44,7 @@ export function ImperpreCookiesPolicy() {
           <div className="mb-10 border-b border-industrial-800 pb-8">
             <p className="mb-2 text-xs uppercase tracking-[0.2em] text-industrial-500">Legal</p>
             <h1 className="mb-3 text-3xl font-bold text-steel-light md:text-4xl">Política de cookies</h1>
-            <p className="text-sm text-industrial-500">Última actualización: 15 de noviembre de 2026</p>
+            <p className="text-sm text-industrial-500">Última actualización: 16 de diciembre de 2026</p>
           </div>
 
           <div className="space-y-10 text-sm leading-relaxed text-industrial-300">
@@ -71,16 +78,18 @@ export function ImperpreCookiesPolicy() {
                 ))}
               </div>
               <p className="mt-4 text-industrial-400">
-                El sitio no tiene instalado Meta Pixel ni otras etiquetas publicitarias. El formulario de revisión no envía tus
-                datos a nuestro servidor: arma un mensaje en tu navegador y solo se comparte si decides abrirlo y enviarlo por
-                WhatsApp, servicio que se rige por sus propias condiciones y aviso de privacidad.
+                El sitio no tiene otras etiquetas publicitarias. El formulario de revisión envía los datos que escribes a
+                Construcción y Mantenimientos FITA, que los guarda en una hoja de cálculo y los recibe por correo para darte
+                seguimiento. Después puedes seguir la conversación por WhatsApp, servicio que se rige por sus propias
+                condiciones y aviso de privacidad.
               </p>
             </section>
 
             <section>
               <h2 className="mb-4 text-base font-semibold text-amber-400">3. Cómo cambiar tu decisión</h2>
               <p className="mb-3 text-industrial-400">
-                Puedes aceptar o rechazar la medición cuando quieras. Al rechazarla dejamos de enviar datos a Google Analytics;
+                Puedes aceptar o rechazar la medición cuando quieras. Al rechazarla dejamos de enviar datos a Google Analytics y
+                a Meta;
                 las cookies que ya existan se pueden borrar desde la configuración de tu navegador.
               </p>
               <p className="text-steel-light underline underline-offset-4">

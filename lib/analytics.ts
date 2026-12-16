@@ -37,10 +37,20 @@ export function trackWhatsappClick(location = "general"): void {
 // Solicitud de revisión de Imperpre completada. Solo con consentimiento: GA4 "generate_lead" y, si el Pixel de Meta
 // está cargado, su evento estándar Lead. El Pixel no se carga aquí; requiere su ID y su propio consentimiento.
 export function trackLead(location = "general", eventId?: string): void {
-  if (!canTrack()) return;
+  if (!hasConsent()) return;
   trackEvent("generate_lead", { location });
   const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
   if (typeof fbq === "function") fbq("track", "Lead", { content_name: location }, eventId ? { eventID: eventId } : undefined);
+}
+
+// Consentimiento vigente, sin depender de que Google Analytics haya cargado (el Pixel de Meta usa la misma decisión).
+function hasConsent(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem("fita-analytics-consent") === "granted";
+  } catch {
+    return false;
+  }
 }
 
 export function trackEmailClick(location = "general"): void {

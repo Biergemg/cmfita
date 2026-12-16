@@ -27,7 +27,8 @@ const readConsent = () => {
   }
 };
 
-export function CookieConsent({ locale }: { locale: Locale }) {
+// ads: en Imperpre la misma decisión también carga el Pixel de Meta, y el aviso lo dice.
+export function CookieConsent({ locale, ads = false }: { locale: Locale; ads?: boolean }) {
   const stored = useSyncExternalStore(subscribe, readConsent, () => "server");
   const [reopened, setReopened] = useState(false);
 
@@ -44,13 +45,17 @@ export function CookieConsent({ locale }: { locale: Locale }) {
 
   const copy = locale === "es"
     ? {
-        title: "Usamos analytics para medir solicitudes y rendimiento.",
+        title: ads
+          ? "Usamos Google Analytics y el Pixel de Meta para medir visitas, solicitudes y anuncios."
+          : "Usamos analytics para medir solicitudes y rendimiento.",
         accept: "Aceptar",
         reject: "Rechazar",
         more: "Política de cookies",
       }
     : {
-        title: "We use analytics to measure requests and performance.",
+        title: ads
+          ? "We use Google Analytics and the Meta Pixel to measure visits, requests and ads."
+          : "We use analytics to measure requests and performance.",
         accept: "Accept",
         reject: "Reject",
         more: "Cookie policy",

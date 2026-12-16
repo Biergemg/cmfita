@@ -10,12 +10,14 @@ import imperpreMessages from "@/messages/es-imperpre.json";
 import "../globals.css";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { CookieConsent } from "@/components/analytics/CookieConsent";
+import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { routing } from "@/i18n/routing";
 import {
   companyName,
   contactEmail,
   contactPhone,
   getRuntimeSiteUrl,
+  imperpreMetaPixelId,
   imperpreSeo,
   isImperpreHost,
   postalAddress,
@@ -265,9 +267,10 @@ export default async function RootLayout({ children, params }: Readonly<{ childr
         </a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
         <Suspense fallback={null}><GoogleAnalytics /></Suspense>
+        {imperpre ? <MetaPixel pixelId={imperpreMetaPixelId} /> : null}
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
-          <CookieConsent locale={locale} />
+          <CookieConsent locale={locale} ads={imperpre} />
         </NextIntlClientProvider>
       </body>
     </html>

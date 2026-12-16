@@ -77,3 +77,7 @@ export function getLanguageAlternates(route = ""): Record<string, string> {
 export function getWhatsappUrl(message = whatsappPrefillMessage): string {
   return `https://wa.me/${whatsappPhone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
+
+// Pixel de Meta de Imperpre: conjunto de datos «IMPERMEABILIZACIÓN» del portfolio Ing. Gustavo Bierge.
+// El identificador del Pixel es público (viaja en el código de la página); se puede cambiar con NEXT_PUBLIC_META_PIXEL_ID.
+export const imperpreMetaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1541445763175171";
