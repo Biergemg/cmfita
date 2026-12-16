@@ -60,7 +60,7 @@ export default function PrivacidadPage() {
               <ul className="ml-4 space-y-1.5 text-industrial-400">
                 {[
                   "Nombre y cargo.",
-                  "Nombre y tipo de escuela (privada o pública).",
+                  "Nombre de la empresa o institución y tipo de inmueble.",
                   "Teléfono.",
                   "Correo electrónico.",
                   "Municipio, colonia, zona o ubicación aproximada del inmueble.",

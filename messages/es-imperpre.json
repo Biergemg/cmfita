@@ -1,7 +1,7 @@
 {
   "Index": {
-    "title": "Imperpre | Sistema 3C para Escuelas Privadas — Tampico, Madero y Altamira",
-    "description": "Sistema Imperpre 3C: Corrección de losa, Canalización pluvial y Cobertura prefabricada. Para escuelas privadas en Tampico, Ciudad Madero y Altamira. Diagnóstico técnico en sitio."
+    "title": "Imperpre | Membrana prefabricada para azoteas de empresas — Tampico, Madero y Altamira",
+    "description": "Revisión técnica sin costo y membrana prefabricada termofusionada sobre losa de concreto, para empresas e instituciones en Tampico, Ciudad Madero y Altamira."
   },
   "Navbar": {
     "problem": "El Riesgo",
@@ -11,7 +11,7 @@
     "whatsapp": "Agendar Visita Técnica"
   },
   "Footer": {
-    "description": "Imperpre atiende exclusivamente escuelas privadas con azotea o losa de concreto en Tampico, Ciudad Madero y Altamira. Operado por FITA.",
+    "description": "Imperpre atiende empresas e instituciones con azotea de losa de concreto en Tampico, Ciudad Madero y Altamira. Operado por FITA.",
     "contact": "Contacto",
     "quickLinks": "Secciones",
     "problem": "El Riesgo",
@@ -96,11 +96,11 @@
   "Faq": {
     "eyebrow": "Transparencia Total",
     "title": "Antes de solicitar la revisión",
-    "subtitle": "Si tienes casos específicos, el técnico evaluará detalles en el plantel.",
+    "subtitle": "Si tienes casos específicos, el técnico los revisará en el inmueble.",
     "items": [
       {
         "title": "¿La revisión me compromete a contratar?",
-        "description": "No. Recibes la Ficha de Hallazgos y, cuando procede, una propuesta técnica escrita. La ficha se queda en tu escuela aunque no contrates.",
+        "description": "No. Recibes la Ficha de Hallazgos y, cuando procede, una propuesta técnica escrita. La ficha se queda en tu empresa aunque no contrates.",
         "tag": "Compromiso"
       },
       {
@@ -124,14 +124,24 @@
         "tag": "Etapas"
       },
       {
-        "title": "¿Hay que suspender clases?",
-        "description": "El trabajo se planea para afectar lo menos posible la operación del plantel. Horarios, accesos, zonas de trabajo y condiciones de seguridad se acuerdan con dirección antes de iniciar.",
-        "tag": "Operación del colegio"
+        "title": "¿Hay que detener la operación?",
+        "description": "El trabajo se planea para afectar lo menos posible tu operación. Horarios, accesos, zonas de trabajo, permisos internos y condiciones de seguridad se acuerdan con tu empresa antes de iniciar.",
+        "tag": "Operación"
       },
       {
         "title": "¿Qué garantía tiene el trabajo?",
-        "description": "La instalación tiene garantía por escrito en el contrato. Cubre defectos atribuibles a los trabajos ejecutados en las zonas contratadas, con el plazo y las condiciones que ahí se establecen. No cubre zonas no intervenidas, modificaciones posteriores, daños estructurales ni falta de mantenimiento.",
+        "description": "Son dos garantías distintas. La del material es la que publica el fabricante para el producto y el espesor instalados; te entregamos su ficha técnica. La de mano de obra es de FITA, por escrito en el contrato, sobre las zonas intervenidas, con el plazo y las condiciones que ahí se establecen. El primer año de mantenimiento va incluido; después, la garantía de mano de obra sigue vigente mientras el mantenimiento anual esté al día. No cubre zonas no intervenidas, modificaciones posteriores ni daños estructurales.",
         "tag": "La garantía"
+      },
+      {
+        "title": "¿Qué marcas instalan?",
+        "description": "Tres niveles de membrana prefabricada termofusionada: Impac (económico), Protexa (estándar) y Sika (premium). El nivel se elige con los hallazgos, el uso de la azotea y el presupuesto. La marca, la línea y el espesor quedan escritos en la propuesta.",
+        "tag": "Sistemas"
+      },
+      {
+        "title": "¿Facturan?",
+        "description": "Sí. Propuestas, contratos y facturas se emiten a nombre de Construcción y Mantenimientos FITA, S.A. de C.V.",
+        "tag": "Facturación"
       },
       {
         "title": "¿Qué pasa si encuentran un problema estructural?",
@@ -145,7 +155,7 @@
       },
       {
         "title": "¿Atienden techos de lámina?",
-        "description": "No. Este servicio es para azoteas de losa de concreto.",
+        "description": "No. Este servicio es solo para azoteas de losa de concreto de empresas e instituciones. Tampoco atendemos casa habitación.",
         "tag": "Alcance"
       }
     ],

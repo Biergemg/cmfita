@@ -45,7 +45,7 @@ export function Method() {
             </div>
             <span className={styles.mini} aria-hidden="true" />
             <figure className={styles.stripFig}>
-              <Image src={s.img} alt={s.alt} fill sizes="(max-width: 760px) 100vw, 40vw" />
+              <Image src={s.img} alt={s.alt} fill quality={60} sizes="(max-width: 760px) 100vw, 40vw" />
               <figcaption>Obra de Imperpre</figcaption>
             </figure>
           </article>

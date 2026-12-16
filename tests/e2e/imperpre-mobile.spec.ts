@@ -61,7 +61,7 @@ test.describe('Imperpre móvil (<=760px)', () => {
     await open(page);
     await page.waitForTimeout(2200);
     const cta = page.locator('#imp-h1 ~ div a', { hasText: 'Solicitar revisión técnica' });
-    const note = page.getByText('La ficha se queda en tu escuela, contrates o no.');
+    const note = page.getByText('La ficha se queda en tu empresa, contrates o no.');
     await expect(cta).toBeInViewport();
     await expect(note).toBeInViewport();
     const n = await note.boundingBox();
@@ -78,7 +78,7 @@ test.describe('Imperpre móvil (<=760px)', () => {
 });
 
 test.describe('Imperpre: oferta, calificación y conversión', () => {
-  test('la Ficha de Hallazgos y la condición «se queda en la escuela» están publicadas', async ({ page }) => {
+  test('la Ficha de Hallazgos y la condición «se queda en la empresa» están publicadas', async ({ page }) => {
     await open(page);
     await expect(page.getByRole('heading', { name: 'Ficha de Hallazgos de la Azotea' })).toBeVisible();
     await expect(page.getByText('Se queda contigo, contrates o no.')).toBeVisible();
@@ -91,22 +91,23 @@ test.describe('Imperpre: oferta, calificación y conversión', () => {
     await send.click();
     expect(await popup).toBeNull();
     const alert = page.locator('#valoracion [role="alert"]');
-    await expect(alert).toContainText('nombre de la escuela');
+    await expect(alert).toContainText('nombre de la empresa');
+    await expect(alert).toContainText('tu nombre y cargo');
     await expect(alert).toContainText('tipo de azotea');
     await expect(alert).toContainText('superficie aproximada');
   });
 
   test('mensaje de WhatsApp calificado al número de FITA', async ({ page }) => {
     await open(page);
-    await page.fill('#imp-school', 'Colegio Prueba');
-    await page.fill('#imp-who', 'Ana, directora');
+    await page.fill('#imp-company', 'Bodegas Prueba');
+    await page.fill('#imp-who', 'Ana, gerente de mantenimiento');
     for (const id of ['#imp-t-0', '#imp-m-0', '#imp-r-0', '#imp-z-1', '#imp-a-0']) await page.check(id, { force: true });
     await expect(page.locator('#valoracion [role="status"]')).toHaveCount(0);
     const href = await page.locator('#valoracion a[href*="wa.me"]').getAttribute('href');
     expect(href).toContain('https://wa.me/528335181171?text=');
     const msg = decodeURIComponent(href!.split('text=')[1]);
-    expect(msg).toContain('Soy Ana, directora, de la escuela Colegio Prueba (privada) en Tampico.');
-    expect(msg).toContain('Azotea: losa de concreto. Superficie aproximada: 100 m² o más. Goteras: hay goteras ahora.');
+    expect(msg).toContain('Soy Ana, gerente de mantenimiento, de Bodegas Prueba (nave industrial o bodega) en Tampico.');
+    expect(msg).toContain('Azotea: losa de concreto. Superficie aproximada: 300 a 1,000 m². Goteras: hay goteras ahora.');
   });
 
   test('casos fuera de alcance reciben una nota clara (sin bloquear el envío)', async ({ page }) => {

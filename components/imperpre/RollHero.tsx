@@ -107,11 +107,11 @@ export function RollHero() {
     <section className={styles.hero} aria-labelledby="imp-h1">
       <div className={styles.stage} ref={stageRef}>
         <figure className={`${styles.photo} ${styles.before}`}>
-          <Image src="/imperpre/obra-proceso-equipo.jpg" alt="Equipo de Imperpre trabajando sobre una losa de concreto desgastada" fill priority sizes="100vw" />
+          <Image src="/imperpre/obra-proceso-equipo.jpg" alt="Equipo de Imperpre trabajando sobre una losa de concreto desgastada" fill priority quality={60} sizes="100vw" />
           <figcaption>{hero.before}</figcaption>
         </figure>
         <figure className={`${styles.photo} ${styles.after}`}>
-          <Image src="/imperpre/obra-resultado-panoramica-hero.jpg" alt="Azotea con membrana prefabricada gris instalada, con juntas y bajante visibles" fill sizes="100vw" />
+          <Image src="/imperpre/obra-resultado-panoramica-hero.jpg" alt="Azotea con membrana prefabricada gris instalada, con juntas y bajante visibles" fill quality={60} sizes="100vw" />
           <figcaption>{hero.after}</figcaption>
         </figure>
         <div className={`${styles.sheet} ${styles.granule}`}>

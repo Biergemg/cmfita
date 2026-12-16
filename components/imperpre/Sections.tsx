@@ -1,9 +1,9 @@
 import Image from "next/image";
 
-import { consequences, decide, discovery, faqTitle, offer, recognition, urgent, works } from "@/components/imperpre/content";
+import { consequences, decide, discovery, faqTitle, offer, recognition, systems, urgent, works } from "@/components/imperpre/content";
 import styles from "@/components/imperpre/imperpre.module.css";
 
-// Reconocimiento: escenas que la dirección identifica en su propio plantel.
+// Reconocimiento: escenas que el responsable de mantenimiento identifica en su propio inmueble.
 export function Recognition() {
   return (
     <section id="cuando-llueve" className={`${styles.section} ${styles.signals}`} aria-labelledby="imp-rec">
@@ -132,7 +132,40 @@ export function Decide() {
   );
 }
 
-// La oferta: revisión técnica sin costo + Ficha de Hallazgos que se queda en la escuela.
+// Tres niveles de membrana (Impac, Protexa, Sika) y cómo se reparte la garantía: material del fabricante,
+// mano de obra FITA por escrito y mantenimiento anual. No se publican plazos que FITA no haya confirmado.
+export function Systems() {
+  return (
+    <section id="sistemas" className={`${styles.section} ${styles.mistBg}`} aria-labelledby="imp-sistemas">
+      <div className={styles.wrap}>
+        <span className={styles.rule} aria-hidden="true" />
+        <h2 id="imp-sistemas" className={styles.h2}>
+          {systems.title}
+        </h2>
+        <p className={styles.lead}>{systems.intro}</p>
+        <ul className={styles.consGrid}>
+          {systems.tiers.map((t) => (
+            <li key={t.title}>
+              <h3>{t.title}</h3>
+              <p>{t.body}</p>
+            </li>
+          ))}
+        </ul>
+        <h3 className={styles.h3}>{systems.warrantyTitle}</h3>
+        <ul className={styles.promises}>
+          {systems.warranty.map((w) => (
+            <li key={w.title}>
+              <h3>{w.title}</h3>
+              <p>{w.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+// La oferta: revisión técnica sin costo + Ficha de Hallazgos que se queda en la empresa.
 export function Offer() {
   return (
     <section id="revision" className={`${styles.section} ${styles.offerSec}`} aria-labelledby="imp-oferta">
@@ -220,7 +253,7 @@ export function Works() {
         <div className={styles.worksGrid}>
           {works.photos.map((p, i) => (
             <figure key={p.src} className={styles.work}>
-              <Image src={p.src} alt={p.alt} fill sizes={i === 0 ? "(max-width: 760px) 100vw, 45vw" : "(max-width: 760px) 50vw, 28vw"} />
+              <Image src={p.src} alt={p.alt} fill quality={60} sizes={i === 0 ? "(max-width: 760px) 100vw, 45vw" : "(max-width: 760px) 50vw, 28vw"} />
               <figcaption>{p.tag}</figcaption>
             </figure>
           ))}

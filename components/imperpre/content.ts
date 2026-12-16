@@ -1,40 +1,41 @@
 import { contactEmail, contactPhone, getWhatsappUrl } from "@/lib/site";
 
-// Texto de la landing de Imperpre. Recorrido: reconocer la situación, entender cómo entra el agua, ver lo que cuesta,
-// decidir con información, solicitar la revisión técnica y su Ficha de Hallazgos. Una sola acción en toda la página.
-// Plazos de entrega y de garantía no se publican mientras no exista respaldo operativo y contractual verificado.
+// Texto de la landing de Imperpre para empresas e instituciones (B2B). Alcance: solo losa de concreto y solo membrana
+// prefabricada termofusionada. Sin casa habitación ni lámina. Recorrido: reconocer la situación, ver la oferta, ver obras
+// y garantías, solicitar la revisión; después, para quien quiera más detalle, cómo entra el agua y cómo se corrige.
+// No se publican plazos de garantía de mano de obra, clientes ni metros ejecutados mientras no estén confirmados por FITA.
 
 export const CTA = "Solicitar revisión técnica";
 export const CTA_SHORT = "Solicitar revisión";
 
 export const nav = [
-  { href: "#origen", label: "Por qué gotea" },
   { href: "#revision", label: "La revisión" },
+  { href: "#sistemas", label: "Sistemas y garantía" },
   { href: "#metodo", label: "Cómo se corrige" },
   { href: "#preguntas", label: "Preguntas" },
 ];
 
 export const hero = {
-  kicker: "Para escuelas privadas en Tampico, Ciudad Madero y Altamira",
-  title: "Antes de llegar al salón, la gotera deja huellas en la azotea.",
-  body: "Revisamos sin costo la azotea de concreto de tu escuela y te entregamos una Ficha de Hallazgos con fotos por zona: qué se encontró, qué requiere atención y qué conviene hacer.",
+  kicker: "Para empresas e instituciones en Tampico, Ciudad Madero y Altamira",
+  title: "Antes de cotizar la azotea, encuentra por dónde entra el agua.",
+  body: "Revisamos sin costo la losa de concreto de tu nave, bodega, oficina o edificio y te entregamos una Ficha de Hallazgos con fotos por zona: qué se encontró, qué requiere atención y qué conviene hacer.",
   primary: CTA,
   secondary: "Ver qué incluye",
-  note: "La ficha se queda en tu escuela, contrates o no.",
+  note: "La ficha se queda en tu empresa, contrates o no.",
   hint: "Membrana prefabricada termofusionada",
   before: "Losa en preparación · obra de Imperpre",
   after: "Membrana prefabricada instalada · obra de Imperpre",
 };
 
 export const recognition = {
-  title: "Cuando llueve, la escuela cambia de rutina",
-  intro: "En muchos planteles, la temporada de lluvias se reconoce por escenas como estas:",
+  title: "Cuando llueve, la operación se acomoda a la gotera",
+  intro: "En naves, oficinas y edificios, la temporada de lluvias suele reconocerse por escenas como estas:",
   items: [
-    "Cubetas en los mismos salones, en el mismo lugar de cada año.",
-    "Personal de intendencia secando el piso antes de que entren los alumnos.",
-    "Un grupo que se cambia de aula «mientras tanto».",
-    "El proyector o las computadoras cubiertos con plástico.",
-    "Una mancha en el plafón que cada temporada crece un poco.",
+    "Cubetas y plásticos en el mismo punto, cada temporada.",
+    "Mercancía, archivo o equipo movido «mientras tanto».",
+    "Áreas que no se usan los días de lluvia.",
+    "Plafones manchados o caídos en oficinas y pasillos.",
+    "Pisos mojados donde camina el personal o los clientes.",
     "La misma reparación, pagada otra vez al año siguiente.",
   ],
   closing:
@@ -63,32 +64,14 @@ export const discovery = {
 
 export const consequences = {
   title: "Una filtración rara vez se queda en la azotea",
-  intro: "No todas las escuelas viven todo esto. Pero cuando el agua entra una y otra vez, el costo aparece en varios frentes:",
+  intro: "No todos los inmuebles viven todo esto. Pero cuando el agua entra una y otra vez, el costo aparece en varios frentes:",
   items: [
-    {
-      title: "Clases",
-      body: "Aulas que no se usan los días de lluvia, grupos reacomodados y tiempo de dirección dedicado a resolver lo urgente.",
-    },
-    {
-      title: "Personal",
-      body: "Horas de intendencia y mantenimiento secando, moviendo mobiliario y colocando cubetas.",
-    },
-    {
-      title: "Equipo y patrimonio",
-      body: "Proyectores, computadoras, material de laboratorio y archivo a pocos centímetros del goteo.",
-    },
-    {
-      title: "Acabados",
-      body: "Plafones manchados o caídos, pintura que se ampolla, aplanados que se desprenden y mobiliario que se hincha.",
-    },
-    {
-      title: "Humedad interior",
-      body: "Manchas y olor que regresan. La Organización Mundial de la Salud recomienda evitar la humedad persistente en interiores porque se asocia con síntomas respiratorios, alergias y asma.",
-    },
-    {
-      title: "Presupuesto",
-      body: "Reparaciones que se repiten cada temporada porque el origen sigue ahí.",
-    },
+    { title: "Operación", body: "Áreas detenidas o reacomodadas los días de lluvia y tiempo del equipo dedicado a resolver lo urgente." },
+    { title: "Inventario y equipo", body: "Mercancía, archivo, servidores o maquinaria a pocos centímetros del goteo." },
+    { title: "Instalaciones", body: "Agua cerca de lámparas, contactos, tableros o equipos de clima." },
+    { title: "Acabados", body: "Plafones manchados o caídos, pintura que se ampolla y aplanados que se desprenden." },
+    { title: "Seguridad", body: "Pisos mojados en zonas de paso del personal, proveedores o clientes." },
+    { title: "Presupuesto", body: "Reparaciones que se repiten cada temporada porque el origen sigue ahí." },
   ],
 };
 
@@ -101,7 +84,7 @@ export const urgent = {
     },
     {
       title: "Varilla expuesta, grietas que crecen o piezas que se desprenden",
-      body: "Aparta a los alumnos de esa área y solicita una evaluación estructural.",
+      body: "Aparta al personal de esa área y solicita una evaluación estructural.",
     },
   ],
   foot: "La impermeabilización protege la losa del agua; no sustituye una evaluación estructural. Si durante la revisión vemos señales de ese tipo, las anotamos aparte en la ficha para que las atienda el especialista adecuado.",
@@ -109,7 +92,7 @@ export const urgent = {
 
 export const decide = {
   title: "Primero conocer la azotea. Después elegir el tratamiento.",
-  body: "Un precio por metro cuadrado sin revisar responde a «¿cuánto cuesta cubrir?», no a «¿por qué entra el agua?». Antes de aprobar una intervención, dirección necesita saber qué está fallando, dónde y qué puede programarse.",
+  body: "Un precio por metro cuadrado sin revisar responde a «¿cuánto cuesta cubrir?», no a «¿por qué entra el agua?». Antes de aprobar el gasto, quien decide necesita saber qué está fallando, dónde y qué puede programarse.",
   season:
     "Y conviene saberlo con tiempo: una azotea mojada no se impermeabiliza bien, así que estas decisiones se toman mejor en meses secos, antes de la temporada de lluvias.",
   without: {
@@ -131,16 +114,17 @@ export const decide = {
 };
 
 export const offer = {
-  title: "Revisión técnica de azotea escolar, sin costo",
-  lead: "Un técnico recorre la azotea y, cuando hace falta, los salones donde aparece el agua. Después recibes la Ficha de Hallazgos de tu azotea.",
+  title: "Revisión técnica de azotea, sin costo",
+  lead: "Un técnico recorre la azotea y, cuando hace falta, las áreas donde aparece el agua. Después recibes la Ficha de Hallazgos de tu azotea.",
   reviewTitle: "Qué se revisa",
   review: [
     "Losa de concreto",
     "Grietas y juntas",
     "Pretiles y chaflanes",
     "Pendientes y zonas de encharcamiento",
-    "Bajantes",
+    "Bajantes y coladeras",
     "Impermeabilización existente",
+    "Bases de equipos, domos y tuberías",
     "Señales de filtración en interiores, cuando corresponde",
   ],
   reviewNote: "Se revisan las condiciones visibles y las zonas accesibles de forma segura.",
@@ -159,19 +143,47 @@ export const offer = {
   proposal: [
     "Alcance recomendado y zonas de intervención",
     "Trabajos previos a impermeabilizar",
-    "Sistema de impermeabilización",
+    "Nivel de membrana y espesor",
     "Etapas técnicamente viables",
-    "Condiciones de ejecución",
-    "Presupuesto específico",
+    "Condiciones de ejecución y de garantía",
+    "Presupuesto específico, con factura",
   ],
   promises: [
-    { title: "La ficha es de tu escuela", body: "Se queda contigo, contrates o no." },
+    { title: "La ficha es de tu empresa", body: "Se queda contigo, contrates o no." },
     { title: "Sin obligación de contratar", body: "Decides con la información en la mano." },
     { title: "Nada fuera de lo aprobado", body: "Ningún trabajo adicional se ejecuta sin tu autorización." },
   ],
   cta: CTA,
   eligibility:
-    "Para escuelas privadas con azotea de concreto en Tampico, Ciudad Madero y Altamira. Sujeta a cobertura y agenda.",
+    "Para empresas e instituciones con azotea de losa de concreto en Tampico, Ciudad Madero y Altamira. No atendemos casa habitación ni techos de lámina. Sujeta a cobertura y agenda.",
+};
+
+// Tres niveles de membrana. Las garantías de material son las que publica cada fabricante para su producto y espesor;
+// no se presentan como garantía de FITA ni se publican años aquí. El plazo de mano de obra lo define FITA en el contrato.
+export const systems = {
+  title: "Tres niveles de membrana. Una sola forma de instalar.",
+  intro:
+    "Solo instalamos membrana prefabricada termofusionada sobre losa de concreto. El nivel se elige con los hallazgos, el uso de la azotea y el presupuesto; la preparación de la losa es la misma en los tres.",
+  tiers: [
+    { title: "Económico · Impac", body: "Membranas APP o SBS de Impac para presupuestos ajustados. La marca y el espesor quedan en la propuesta." },
+    { title: "Estándar · Protexa", body: "Membranas prefabricadas de Protexa. El fabricante publica la garantía de cada línea y espesor." },
+    { title: "Premium · Sika", body: "Membranas SikaShield de Sika, para azoteas donde conviene el material de gama más alta." },
+  ],
+  warrantyTitle: "Cómo funciona la garantía",
+  warranty: [
+    {
+      title: "Garantía del material",
+      body: "La que publica el fabricante para el producto y el espesor instalados. Te entregamos su ficha técnica. No la presentamos como garantía nuestra.",
+    },
+    {
+      title: "Garantía de mano de obra FITA",
+      body: "Por escrito, sobre las zonas intervenidas. Su plazo y sus condiciones quedan en el contrato.",
+    },
+    {
+      title: "Mantenimiento anual",
+      body: "El primer año va incluido. Después, una visita anual: limpieza de coladeras y bajantes, revisión de traslapes, remates y encharcamientos, con reporte fotográfico. La garantía de mano de obra sigue vigente mientras el mantenimiento esté al día.",
+    },
+  ],
 };
 
 export const method = {
@@ -202,15 +214,16 @@ export const method = {
   ],
   afterTitle: "Durante y después de la obra",
   after: [
-    { title: "Coordinación con la escuela", body: "Horarios, accesos, zonas de trabajo y condiciones de seguridad se definen con dirección antes de iniciar." },
+    { title: "Coordinación con tu operación", body: "Horarios, accesos, permisos de trabajo y condiciones de seguridad se definen con tu equipo antes de iniciar." },
     { title: "Control de alcance", body: "Nada fuera del presupuesto aprobado se ejecuta sin autorización." },
     { title: "Entrega documentada", body: "Relación de zonas intervenidas, fotografías del trabajo realizado y recomendaciones de mantenimiento." },
     {
-      title: "Garantía de instalación por escrito",
-      body: "Cubre defectos atribuibles a los trabajos ejecutados en las zonas contratadas. Su plazo y sus condiciones quedan establecidos en el contrato.",
+      title: "Garantía por escrito",
+      body: "Material con la garantía del fabricante; mano de obra con garantía de FITA ligada al mantenimiento anual. Plazos y condiciones en el contrato.",
     },
   ],
-  closing: "Trabajamos azoteas de concreto. No atendemos techos de lámina ni reparaciones estructurales.",
+  closing:
+    "Trabajamos solo azoteas de losa de concreto, con membrana prefabricada termofusionada. No atendemos casa habitación, techos de lámina ni reparaciones estructurales.",
 };
 
 export const works = {
@@ -224,7 +237,7 @@ export const works = {
   ],
   operatedBy: {
     title: "Quién responde por el servicio",
-    body: "Imperpre es el servicio de impermeabilización de Construcción y Mantenimientos FITA, S.A. de C.V. Propuestas, contratos y facturas se emiten a su nombre.",
+    body: "Imperpre es el servicio de impermeabilización de Construcción y Mantenimientos FITA, S.A. de C.V., empresa de construcción de infraestructura industrial e institucional. Propuestas, contratos y facturas se emiten a su nombre.",
     rows: [
       ["Razón social", "Construcción y Mantenimientos FITA, S.A. de C.V."],
       ["RFC", "CMF140509C49"],
@@ -237,29 +250,29 @@ export const works = {
 
 export const faqTitle = "Antes de solicitar la revisión";
 
-// Calificación: confirma escuela privada, municipio, losa de concreto, superficie y urgencia antes de agendar.
-// La superficie se pregunta en rangos y viaja en el mensaje; el mínimo operativo es un filtro interno, no un requisito publicado.
+// Calificación: empresa, quién escribe, tipo de inmueble, municipio, losa de concreto, superficie y urgencia.
+// La superficie se pregunta en rangos desde 100 m²; casa habitación y lámina reciben una nota de fuera de alcance.
 export const valuation = {
   title: "Solicita la revisión técnica de tu azotea",
   intro: "Responde con unos toques y armamos el mensaje de WhatsApp por ti. Tú decides si lo envías.",
-  schoolTypes: ["Privada", "Pública"],
+  propertyTypes: ["Nave industrial o bodega", "Oficinas o comercio", "Hotel, hospital o colegio", "Edificio o condominio", "Casa habitación"],
   municipalities: ["Tampico", "Ciudad Madero", "Altamira", "Otro municipio"],
   roofs: ["Losa de concreto", "Lámina", "No estoy seguro"],
-  sizes: ["Menos de 100 m²", "100 m² o más", "No lo sé"],
+  sizes: ["100 a 300 m²", "300 a 1,000 m²", "Más de 1,000 m²", "No lo sé"],
   active: ["Sí, hay goteras ahora", "En las últimas lluvias", "No por ahora"],
   outOfScope:
-    "Este servicio atiende escuelas privadas con azotea de losa de concreto en Tampico, Ciudad Madero y Altamira. Si tu caso es distinto, puedes enviar el mensaje y te diremos si podemos ayudarte.",
+    "Este servicio atiende empresas e instituciones con azotea de losa de concreto en Tampico, Ciudad Madero y Altamira. No atendemos casa habitación ni techos de lámina. Si tu caso es distinto, puedes enviar el mensaje y te diremos si podemos ayudarte.",
   missing: "Para enviar el mensaje falta responder:",
   incentiveTitle: "Lo que recibes",
-  incentive: "Después de la visita, la Ficha de Hallazgos de tu azotea. Se queda en tu escuela, contrates o no.",
+  incentive: "Después de la visita, la Ficha de Hallazgos de tu azotea. Se queda en tu empresa, contrates o no.",
   cta: CTA,
   fine: "Sin costo y sin compromiso. Sujeta a cobertura y agenda.",
 };
 
 export type ValuationInput = {
-  school: string;
+  company: string;
   who: string;
-  schoolType?: string;
+  propertyType?: string;
   municipality?: string;
   roof?: string;
   size?: string;
@@ -273,9 +286,14 @@ const ACTIVE_TEXT: Record<string, string> = {
 };
 
 export function buildValuationMessage(input: ValuationInput): string {
-  const kind = input.schoolType ? ` (${input.schoolType.toLowerCase()})` : "";
-  const town = input.municipality && input.municipality !== "Otro municipio" ? ` en ${input.municipality}` : input.municipality ? " fuera de Tampico, Madero y Altamira" : "";
-  const place = `${input.school ? `la escuela ${input.school}` : "una escuela"}${kind}${town}`;
+  const kind = input.propertyType ? ` (${input.propertyType.toLowerCase()})` : "";
+  const town =
+    input.municipality && input.municipality !== "Otro municipio"
+      ? ` en ${input.municipality}`
+      : input.municipality
+        ? " fuera de Tampico, Madero y Altamira"
+        : "";
+  const place = `${input.company ? input.company : "una empresa"}${kind}${town}`;
   const from = input.who ? `Soy ${input.who}, de ${place}.` : `Escribo de ${place}.`;
   const lines = [`Hola, Imperpre. ${from}`, "Quiero solicitar la revisión técnica de la azotea, sin costo."];
   const facts = [
@@ -291,8 +309,9 @@ export function buildValuationMessage(input: ValuationInput): string {
 // Respuestas necesarias para calificar la solicitud antes de agendar.
 export function missingAnswers(input: ValuationInput): Array<{ id: string; label: string }> {
   const out: Array<{ id: string; label: string }> = [];
-  if (!input.school.trim()) out.push({ id: "imp-school", label: "nombre de la escuela" });
-  if (!input.schoolType) out.push({ id: "imp-t-0", label: "tipo de escuela" });
+  if (!input.company.trim()) out.push({ id: "imp-company", label: "nombre de la empresa" });
+  if (!input.who.trim()) out.push({ id: "imp-who", label: "tu nombre y cargo" });
+  if (!input.propertyType) out.push({ id: "imp-t-0", label: "tipo de inmueble" });
   if (!input.municipality) out.push({ id: "imp-m-0", label: "municipio" });
   if (!input.roof) out.push({ id: "imp-r-0", label: "tipo de azotea" });
   if (!input.size) out.push({ id: "imp-z-0", label: "superficie aproximada" });
@@ -301,9 +320,9 @@ export function missingAnswers(input: ValuationInput): Array<{ id: string; label
 }
 
 export function isOutOfScope(input: ValuationInput): boolean {
-  return input.schoolType === "Pública" || input.municipality === "Otro municipio" || input.roof === "Lámina";
+  return input.propertyType === "Casa habitación" || input.municipality === "Otro municipio" || input.roof === "Lámina";
 }
 
-export const footerWhatsappMessage = "Hola, Imperpre. Quiero solicitar la revisión técnica de la azotea de mi escuela.";
+export const footerWhatsappMessage = "Hola, Imperpre. Quiero solicitar la revisión técnica de la azotea de mi empresa.";
 
 export const valuationUrl = (message: string) => getWhatsappUrl(message);

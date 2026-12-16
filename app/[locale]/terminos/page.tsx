@@ -34,8 +34,8 @@ export default function TerminosPage() {
             <p className="text-sm leading-relaxed text-industrial-300">
               Estos términos regulan el uso del sitio web de Imperpre y la solicitud de información,
               diagnóstico, visita técnica, cotización o propuesta relacionada con servicios de
-              impermeabilización para escuelas privadas, planteles e inmuebles institucionales o
-              comerciales dentro de la zona de atención de Construcción y Mantenimientos FITA S.A. de
+              impermeabilización para empresas e instituciones con inmuebles industriales, comerciales o
+              institucionales dentro de la zona de atención de Construcción y Mantenimientos FITA S.A. de
               C.V. (RFC CMF140509C49), con domicilio en Paseo de los Mexicas 126-D, Col. 16 de Septiembre,
               C.P. 89512, Ciudad Madero, Tamaulipas, responsable del servicio especializado Imperpre.
               Imperpre es un servicio de FITA, no una sociedad independiente.
@@ -55,8 +55,8 @@ export default function TerminosPage() {
               </h2>
               <p className="mb-3 text-industrial-400">
                 Imperpre es un servicio especializado de Construcción y Mantenimientos FITA S.A. de C.V.,
-                enfocado principalmente en impermeabilización para escuelas privadas y planteles con
-                azotea o losa de concreto en Tampico, Ciudad Madero, Altamira o cerca de la región.
+                enfocado en impermeabilización con membrana prefabricada termofusionada para empresas e
+                instituciones con azotea de losa de concreto en Tampico, Ciudad Madero, Altamira o cerca de la región.
               </p>
               <p className="mb-3">El servicio puede incluir, según diagnóstico y propuesta formal:</p>
               <ul className="ml-4 space-y-1.5 text-industrial-400">
@@ -128,7 +128,7 @@ export default function TerminosPage() {
                   "Después de la visita se entrega una Ficha de Hallazgos en formato digital, con fotografías y referencias por zona. El plazo de entrega se confirma al agendar.",
                   "La ficha distingue lo observado de las posibles causas. No es un dictamen estructural, eléctrico ni de otras instalaciones; no incluye pruebas destructivas, de laboratorio ni de estanqueidad, y no garantiza detectar todas las filtraciones existentes u ocultas.",
                   "Si se observan señales que requieran la evaluación de otro especialista, se indicarán en la ficha. Su atención corresponde a ese especialista y al responsable del inmueble.",
-                  "La escuela conserva la ficha aunque no contrate trabajos y puede usarla para sus decisiones internas.",
+                  "La empresa o institución conserva la ficha aunque no contrate trabajos y puede usarla para sus decisiones internas.",
                   "Solicitar o recibir la revisión no obliga a contratar.",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
@@ -259,7 +259,7 @@ export default function TerminosPage() {
               <p className="text-industrial-400">
                 Cuando se utilicen imágenes para fines publicitarios o de portafolio, se procurará no
                 mostrar menores de edad, información sensible, rostros identificables o datos internos del
-                plantel sin autorización correspondiente.
+                inmueble sin autorización correspondiente.
               </p>
             </section>
 

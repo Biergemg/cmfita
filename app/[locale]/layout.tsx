@@ -87,7 +87,7 @@ function getSchema(host: string | null, imperpre: boolean, locale: string) {
           areaServed: serviceArea,
           audience: {
             "@type": "Audience",
-            audienceType: "Escuelas privadas",
+            audienceType: "Empresas e instituciones",
           },
           description: imperpreSeo.serviceDescription,
           url: localeUrl,

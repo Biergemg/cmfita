@@ -21,8 +21,8 @@ export function ImperpreFooter() {
               </span>
             </div>
             <p>
-              Revisión técnica e impermeabilización de azoteas de concreto para escuelas privadas en Tampico, Ciudad Madero y
-              Altamira. Servicio de Construcción y Mantenimientos FITA, S.A. de C.V.
+              Revisión técnica e impermeabilización con membrana prefabricada de azoteas de losa de concreto para empresas e
+              instituciones en Tampico, Ciudad Madero y Altamira. Servicio de Construcción y Mantenimientos FITA, S.A. de C.V.
             </p>
           </div>
           <div>

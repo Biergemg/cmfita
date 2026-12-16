@@ -27,12 +27,12 @@ function Choices({ c }: { c: Choice }) {
   );
 }
 
-// Solicitud de revisión con calificación breve: escuela privada, municipio, losa de concreto, superficie y goteras.
-// El director ve el mensaje antes de enviarlo; si falta una respuesta, se indica cuál y no se abre WhatsApp.
+// Solicitud de revisión con calificación breve: empresa, quién escribe, tipo de inmueble, municipio, losa, superficie y goteras.
+// Quien escribe ve el mensaje antes de enviarlo; si falta una respuesta, se indica cuál y no se abre WhatsApp.
 export function Valuation() {
-  const [school, setSchool] = useState("");
+  const [company, setCompany] = useState("");
   const [who, setWho] = useState("");
-  const [schoolType, setSchoolType] = useState<string>();
+  const [propertyType, setPropertyType] = useState<string>();
   const [municipality, setMunicipality] = useState<string>();
   const [roof, setRoof] = useState<string>();
   const [size, setSize] = useState<string>();
@@ -40,13 +40,13 @@ export function Valuation() {
   const [tried, setTried] = useState(false);
   const errRef = useRef<HTMLDivElement>(null);
 
-  const input = { school: school.trim(), who: who.trim(), schoolType, municipality, roof, size, active };
+  const input = { company: company.trim(), who: who.trim(), propertyType, municipality, roof, size, active };
   const message = buildValuationMessage(input);
   const missing = missingAnswers(input);
   const outOfScope = isOutOfScope(input);
 
   const choices: Choice[] = [
-    { name: "imp-type", prefix: "imp-t", legend: "La escuela es", options: valuation.schoolTypes, value: schoolType, set: setSchoolType },
+    { name: "imp-type", prefix: "imp-t", legend: "Tipo de inmueble", options: valuation.propertyTypes, value: propertyType, set: setPropertyType },
     { name: "imp-mun", prefix: "imp-m", legend: "¿Dónde está?", options: valuation.municipalities, value: municipality, set: setMunicipality },
     { name: "imp-roof", prefix: "imp-r", legend: "Tipo de azotea", options: valuation.roofs, value: roof, set: setRoof },
     { name: "imp-size", prefix: "imp-z", legend: "Superficie aproximada de la azotea", options: valuation.sizes, value: size, set: setSize },
@@ -84,21 +84,26 @@ export function Valuation() {
 
           <div className={styles.fields}>
             <div className={styles.field}>
-              <label htmlFor="imp-school">Escuela</label>
+              <label htmlFor="imp-company">Empresa o institución</label>
               <input
-                id="imp-school"
-                value={school}
-                onChange={(e) => setSchool(e.target.value)}
+                id="imp-company"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
                 autoComplete="organization"
-                placeholder="Nombre del plantel"
-                aria-invalid={tried && !school.trim() ? true : undefined}
+                placeholder="Razón social o nombre comercial"
+                aria-invalid={tried && !company.trim() ? true : undefined}
               />
             </div>
             <div className={styles.field}>
-              <label htmlFor="imp-who">
-                Tu nombre y cargo <small className={styles.optional}>(opcional)</small>
-              </label>
-              <input id="imp-who" value={who} onChange={(e) => setWho(e.target.value)} autoComplete="name" placeholder="Ej. directora administrativa" />
+              <label htmlFor="imp-who">Tu nombre y cargo</label>
+              <input
+                id="imp-who"
+                value={who}
+                onChange={(e) => setWho(e.target.value)}
+                autoComplete="name"
+                placeholder="Ej. gerente de mantenimiento"
+                aria-invalid={tried && !who.trim() ? true : undefined}
+              />
             </div>
           </div>
 
