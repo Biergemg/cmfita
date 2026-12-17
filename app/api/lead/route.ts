@@ -88,7 +88,7 @@ export async function POST(request: Request) {
             eventName: "Lead",
             eventId: lead.eventId,
             sourceUrl: meta.url,
-            user: { ip: meta.ip, userAgent: meta.ua, fbp: meta.fbp, fbc: meta.fbc, externalId: id },
+            user: { ip: meta.ip, userAgent: meta.ua, fbp: meta.fbp, fbc: meta.fbc, phone: lead.phone || undefined, externalId: id },
             customData: { content_name: "valoracion" },
           },
         ]).then(() => {
@@ -108,6 +108,7 @@ export async function POST(request: Request) {
         fields: {
           empresa: lead.company,
           contacto: lead.who,
+          telefono: lead.phone || "",
           tipo: lead.propertyType || "",
           ubicacion: lead.municipality || "",
           superficie: lead.size || "",

@@ -60,7 +60,7 @@ test.describe('Imperpre móvil (<=760px)', () => {
   test('primera pantalla: botón y «la ficha se queda» visibles, sin que el rollo los tape', async ({ page }) => {
     await open(page);
     await page.waitForTimeout(2200);
-    const cta = page.locator('#imp-h1 ~ div a', { hasText: 'Solicitar revisión técnica' });
+    const cta = page.locator('#imp-h1 ~ div a', { hasText: 'Pedir mi revisión sin costo' });
     const note = page.getByText('La ficha se queda en tu empresa, contrates o no.');
     await expect(cta).toBeInViewport();
     await expect(note).toBeInViewport();

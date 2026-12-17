@@ -28,11 +28,12 @@ function Choices({ c }: { c: Choice }) {
   );
 }
 
-// Solicitud de revisión con calificación breve: empresa, quién escribe, tipo de inmueble, municipio, losa, superficie y goteras.
+// Solicitud de revisión con calificación breve: empresa, quién escribe, teléfono, tipo de inmueble, municipio, losa, superficie y goteras.
 // Quien escribe ve el mensaje antes de enviarlo; si falta una respuesta, se indica cuál y no se abre WhatsApp.
 export function Valuation() {
   const [company, setCompany] = useState("");
   const [who, setWho] = useState("");
+  const [phone, setPhone] = useState("");
   const [propertyType, setPropertyType] = useState<string>();
   const [municipality, setMunicipality] = useState<string>();
   const [roof, setRoof] = useState<string>();
@@ -42,7 +43,7 @@ export function Valuation() {
   const errRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  const input = { company: company.trim(), who: who.trim(), propertyType, municipality, roof, size, active };
+  const input = { company: company.trim(), who: who.trim(), phone: phone.trim(), propertyType, municipality, roof, size, active };
   const message = buildValuationMessage(input);
   const missing = missingAnswers(input);
   const outOfScope = isOutOfScope(input);
@@ -119,6 +120,20 @@ export function Valuation() {
                 autoComplete="name"
                 placeholder="Ej. gerente de mantenimiento"
                 aria-invalid={tried && !who.trim() ? true : undefined}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="imp-phone">{valuation.phoneLabel}</label>
+              <input
+                id="imp-phone"
+                type="tel"
+                inputMode="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                autoComplete="tel"
+                placeholder={valuation.phonePlaceholder}
+                required
+                aria-invalid={tried && phone.replace(/\D/g, "").length < 10 ? true : undefined}
               />
             </div>
           </div>

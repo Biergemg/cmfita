@@ -6,8 +6,8 @@ import { contactEmail, contactPhone, getWhatsappUrl } from "@/lib/site";
 // después, cómo se corrige y preguntas frecuentes (niveles de membrana y garantía van ahí).
 // No se publican marcas, clientes ni metros ejecutados.
 
-export const CTA = "Solicitar revisión técnica";
-export const CTA_SHORT = "Solicitar revisión";
+export const CTA = "Pedir mi revisión sin costo";
+export const CTA_SHORT = "Pedir revisión";
 
 export const nav = [
   { href: "#revision", label: "La revisión" },
@@ -64,7 +64,7 @@ export const discovery = {
 // La oferta vende solo la revisión.
 export const offer = {
   title: "Revisión técnica de azotea, sin costo",
-  lead: "Un ingeniero, no un vendedor, recorre la azotea y, cuando hace falta, las áreas donde aparece el agua. La visita dura de 40 minutos a una hora. En menos de 48 horas recibes la Ficha de Hallazgos de tu azotea.",
+  lead: "Personal técnico de nuestro equipo, no un vendedor, recorre la azotea y, cuando hace falta, las áreas donde aparece el agua. La visita dura de 40 minutos a una hora. En menos de 48 horas recibes la Ficha de Hallazgos de tu azotea.",
   card: {
     title: "Ficha de Hallazgos de la Azotea",
     sub: "Documento digital con fotografías y referencias por zona",
@@ -158,12 +158,15 @@ export const valuation = {
   incentiveTitle: "Lo que recibes",
   incentive: "Después de la visita, la Ficha de Hallazgos de tu azotea. Se queda en tu empresa, contrates o no.",
   cta: CTA,
-  fine: "Sin costo y sin compromiso. Sujeta a cobertura y agenda.",
+  phoneLabel: "WhatsApp o teléfono para confirmar la visita",
+  phonePlaceholder: "10 dígitos",
+  fine: "Sin costo y sin compromiso, sujeta a cobertura y agenda. Revisar con la losa seca permite corregir antes de las lluvias.",
 };
 
 export type ValuationInput = {
   company: string;
   who: string;
+  phone?: string;
   propertyType?: string;
   municipality?: string;
   roof?: string;
@@ -203,6 +206,7 @@ export function missingAnswers(input: ValuationInput): Array<{ id: string; label
   const out: Array<{ id: string; label: string }> = [];
   if (!input.company.trim()) out.push({ id: "imp-company", label: "nombre de la empresa" });
   if (!input.who.trim()) out.push({ id: "imp-who", label: "tu nombre y cargo" });
+  if ((input.phone ?? "").replace(/\D/g, "").length < 10) out.push({ id: "imp-phone", label: "WhatsApp o teléfono" });
   if (!input.propertyType) out.push({ id: "imp-t-0", label: "tipo de inmueble" });
   if (!input.municipality) out.push({ id: "imp-m-0", label: "municipio" });
   if (!input.roof) out.push({ id: "imp-r-0", label: "tipo de azotea" });

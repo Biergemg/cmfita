@@ -6,6 +6,8 @@ const answer = z.string().trim().max(80).optional().or(z.literal(""));
 export const imperpreLeadSchema = z.object({
   company: z.string().trim().min(2).max(120),
   who: z.string().trim().min(2).max(120),
+  // Obligatorio en el formulario; opcional aquí para no perder una solicitud enviada desde una versión anterior de la página.
+  phone: z.string().trim().max(30).optional().or(z.literal("")),
   propertyType: answer,
   municipality: answer,
   roof: answer,
@@ -29,6 +31,7 @@ export function leadSummary(lead: ImperpreLead, id: string, receivedAt: string):
     `Solicitud ${id} · ${receivedAt}`,
     `Empresa: ${lead.company}`,
     `Contacto: ${lead.who}`,
+    `Teléfono: ${lead.phone || "N/D"}`,
     `Inmueble: ${lead.propertyType || "N/D"}`,
     `Municipio: ${lead.municipality || "N/D"}`,
     `Azotea: ${lead.roof || "N/D"}`,
@@ -38,6 +41,6 @@ export function leadSummary(lead: ImperpreLead, id: string, receivedAt: string):
     `Página: ${lead.page || "N/D"}`,
     `Campaña: ${utm}`,
     "",
-    "El contacto continúa por WhatsApp; su número llega con el mensaje.",
+    "El contacto continúa por WhatsApp. Si el mensaje no llega, usa el teléfono de arriba para confirmar la visita.",
   ].join("\n");
 }
