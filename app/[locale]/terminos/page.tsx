@@ -224,8 +224,9 @@ export default function TerminosPage() {
               </p>
               <p className="mb-3 text-industrial-400">
                 Para la impermeabilización con membrana prefabricada, la mano de obra tiene 3 años de
-                garantía sobre la zona intervenida, con una visita gratis de mantenimiento preventivo
-                durante el primer año. Las condiciones y exclusiones se establecen en la propuesta escrita.
+                garantía por escrito sobre la zona intervenida, con una visita gratis de mantenimiento
+                preventivo el primer año. Los términos, condiciones y exclusiones completos se entregan
+                en cada presupuesto personalizado.
               </p>
               <p className="mb-3 text-industrial-400">
                 En términos generales, cualquier revisión correctiva estará limitada a:

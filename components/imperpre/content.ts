@@ -77,7 +77,7 @@ export const offer = {
     foot: "Es una revisión visual de las zonas accesibles. No es un dictamen estructural.",
   },
   value: "Puedes usar la ficha para comparar cualquier propuesta, la nuestra o la de otra empresa.",
-  next: "Si procede, después recibes una propuesta escrita con alcance, etapas y presupuesto, con factura y 3 años de garantía por escrito en mano de obra. Ningún trabajo se hace sin tu autorización.",
+  next: "Si decides corregir, recibes una propuesta escrita con alcance, etapas y presupuesto, y nada se hace sin tu autorización. El trabajo lleva factura y 3 años de garantía por escrito en mano de obra, con una visita gratis de mantenimiento preventivo el primer año. Los términos completos van en cada presupuesto personalizado.",
   season: "Una azotea mojada no se impermeabiliza bien, por eso conviene revisarla en meses secos, antes de la temporada de lluvias.",
   cta: CTA,
   eligibility:
