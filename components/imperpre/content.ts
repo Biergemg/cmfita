@@ -120,7 +120,7 @@ export const method = {
 // Prueba: fotos originales de varios proyectos. Sin nombres de clientes, por decisión de FITA.
 export const works = {
   title: "Obras de Imperpre",
-  intro: "Fotos originales de varios proyectos. Por respeto a nuestros clientes, no publicamos sus nombres.",
+  intro: "Fotos originales de varios proyectos.",
   photos: [
     { src: "/imperpre/obra-resultado-atardecer.jpg", alt: "Azotea con membrana prefabricada instalada hasta los pretiles", tag: "Terminado: membrana hasta los pretiles" },
     { src: "/imperpre/obra-progreso-skyline.jpg", alt: "Membrana prefabricada en instalación con rollos y tanque de gas sobre la azotea", tag: "En instalación: piso y pretiles" },
