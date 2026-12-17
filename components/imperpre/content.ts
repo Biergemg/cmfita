@@ -160,7 +160,7 @@ export const valuation = {
   cta: CTA,
   phoneLabel: "WhatsApp o teléfono para confirmar la visita",
   phonePlaceholder: "10 dígitos",
-  fine: "Sin costo y sin compromiso, sujeta a cobertura y agenda. Revisar con la losa seca permite corregir antes de las lluvias.",
+  fine: "Sin costo y sin compromiso. Sujeta a cobertura y agenda.",
 };
 
 export type ValuationInput = {
