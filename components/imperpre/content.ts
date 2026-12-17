@@ -1,24 +1,25 @@
 import { contactEmail, contactPhone, getWhatsappUrl } from "@/lib/site";
 
 // Texto de la landing de Imperpre para empresas e instituciones (B2B). Alcance: solo losa de concreto y solo membrana
-// prefabricada termofusionada. Sin casa habitación ni lámina. Recorrido: reconocer la situación, ver la oferta, ver obras
-// y garantías, solicitar la revisión; después, para quien quiera más detalle, cómo entra el agua y cómo se corrige.
-// No se publican plazos de garantía de mano de obra, clientes ni metros ejecutados mientras no estén confirmados por FITA.
+// prefabricada termofusionada. Sin casa habitación ni lámina. La página vende solo la revisión técnica (el diagnóstico).
+// Recorrido: reconocer la situación, entender por qué el agua no gotea donde entra, la oferta, obras, solicitar la revisión;
+// después, cómo se corrige y preguntas frecuentes (niveles de membrana y garantía van ahí).
+// No se publican marcas, clientes ni metros ejecutados. Los datos marcados [pendiente] los confirma FITA antes de publicar.
 
 export const CTA = "Solicitar revisión técnica";
 export const CTA_SHORT = "Solicitar revisión";
 
 export const nav = [
   { href: "#revision", label: "La revisión" },
-  { href: "#sistemas", label: "Sistemas y garantía" },
+  { href: "#obras", label: "Obras" },
   { href: "#metodo", label: "Cómo se corrige" },
   { href: "#preguntas", label: "Preguntas" },
 ];
 
 export const hero = {
   kicker: "Para empresas e instituciones en Tampico, Ciudad Madero y Altamira",
-  title: "Antes de cotizar la azotea, encuentra por dónde entra el agua.",
-  body: "Revisamos sin costo la losa de concreto de tu nave, bodega, oficina o edificio y te entregamos una Ficha de Hallazgos con fotos por zona: qué se encontró, qué requiere atención y qué conviene hacer.",
+  title: "Deja de pagar la misma reparación cada temporada: primero encontramos por dónde entra el agua.",
+  body: "Revisamos sin costo la losa de concreto de tu nave, bodega, oficina o edificio y te entregamos una Ficha de Hallazgos con fotos por zona: por dónde entra el agua, qué requiere atención y qué conviene hacer.",
   primary: CTA,
   secondary: "Ver qué incluye",
   note: "La ficha se queda en tu empresa, contrates o no.",
@@ -29,32 +30,30 @@ export const hero = {
 
 export const recognition = {
   title: "Cuando llueve, la operación se acomoda a la gotera",
-  intro: "En naves, oficinas y edificios, la temporada de lluvias suele reconocerse por escenas como estas:",
+  intro: "En naves, oficinas y edificios, la temporada de lluvias se reconoce así:",
   items: [
     "Cubetas y plásticos en el mismo punto, cada temporada.",
     "Mercancía, archivo o equipo movido «mientras tanto».",
-    "Áreas que no se usan los días de lluvia.",
+    "Áreas que no se usan los días de lluvia y pisos mojados donde camina el personal.",
     "Plafones manchados o caídos en oficinas y pasillos.",
-    "Pisos mojados donde camina el personal o los clientes.",
     "La misma reparación, pagada otra vez al año siguiente.",
   ],
-  closing:
-    "Si alguna te suena, no es descuido. La gotera se atiende donde aparece, y no siempre aparece donde entra el agua.",
+  closing: "No es descuido. La gotera se atiende donde aparece, y no siempre aparece donde entra el agua.",
 };
 
 export const discovery = {
-  title: "El agua no siempre cae donde entra",
+  title: "El agua no gotea donde entra",
   paragraphs: [
-    "Sobre una losa, el agua viaja. Entra por una grieta, por una unión abierta junto al pretil o por una zona donde se encharca. Avanza por la losa o entre capas viejas de impermeabilizante y gotea donde encuentra salida, que puede estar lejos del punto de entrada.",
-    "Por eso un parche encima de la mancha puede aguantar una temporada y fallar la siguiente: tapó el lugar equivocado. Antes de decidir qué aplicar, hay que saber por dónde entra el agua, y eso se ve en sitio, arriba y abajo de la losa.",
+    "Sobre una losa, el agua viaja. Entra por una grieta, por una unión junto al pretil o por una zona donde se encharca. Luego avanza entre capas viejas de impermeabilizante y gotea lejos de donde entró. Por eso un parche encima de la mancha aguanta una temporada y falla la siguiente: tapó el lugar equivocado.",
+    "Un precio por metro cuadrado responde a «¿cuánto cuesta cubrir?», no a «¿por qué entra el agua?». Antes de aprobar el gasto, conviene saber qué está fallando y dónde.",
   ],
   listTitle: "Dónde suele empezar una filtración",
   list: [
     "Grietas y juntas de la losa",
     "Uniones con pretiles y chaflanes",
-    "Zonas donde el agua se queda encharcada",
+    "Zonas donde el agua se encharca",
     "Bajantes tapadas o insuficientes",
-    "Impermeabilizante anterior despegado o agotado",
+    "Impermeabilizante viejo despegado",
     "Bases de equipos, domos y tuberías",
   ],
   photo: "/imperpre/obra-proceso-equipo.jpg",
@@ -62,128 +61,27 @@ export const discovery = {
   caption: "Losa deteriorada en preparación · obra de Imperpre",
 };
 
-export const consequences = {
-  title: "Una filtración rara vez se queda en la azotea",
-  intro: "No todos los inmuebles viven todo esto. Pero cuando el agua entra una y otra vez, el costo aparece en varios frentes:",
-  items: [
-    { title: "Operación", body: "Áreas detenidas o reacomodadas los días de lluvia y tiempo del equipo dedicado a resolver lo urgente." },
-    { title: "Inventario y equipo", body: "Mercancía, archivo, servidores o maquinaria a pocos centímetros del goteo." },
-    { title: "Instalaciones", body: "Agua cerca de lámparas, contactos, tableros o equipos de clima." },
-    { title: "Acabados", body: "Plafones manchados o caídos, pintura que se ampolla y aplanados que se desprenden." },
-    { title: "Seguridad", body: "Pisos mojados en zonas de paso del personal, proveedores o clientes." },
-    { title: "Presupuesto", body: "Reparaciones que se repiten cada temporada porque el origen sigue ahí." },
-  ],
-};
-
-export const urgent = {
-  title: "Cuándo no hay que esperar una revisión",
-  items: [
-    {
-      title: "Agua cerca de lámparas, contactos o tableros",
-      body: "Corta la energía de esa zona sin tocar nada mojado y pide la revisión de un electricista.",
-    },
-    {
-      title: "Varilla expuesta, grietas que crecen o piezas que se desprenden",
-      body: "Aparta al personal de esa área y solicita una evaluación estructural.",
-    },
-  ],
-  foot: "La impermeabilización protege la losa del agua; no sustituye una evaluación estructural. Si durante la revisión vemos señales de ese tipo, las anotamos aparte en la ficha para que las atienda el especialista adecuado.",
-};
-
-export const decide = {
-  title: "Primero conocer la azotea. Después elegir el tratamiento.",
-  body: "Un precio por metro cuadrado sin revisar responde a «¿cuánto cuesta cubrir?», no a «¿por qué entra el agua?». Antes de aprobar el gasto, quien decide necesita saber qué está fallando, dónde y qué puede programarse.",
-  season:
-    "Y conviene saberlo con tiempo: una azotea mojada no se impermeabiliza bien, así que estas decisiones se toman mejor en meses secos, antes de la temporada de lluvias.",
-  without: {
-    title: "Decidir sin revisar",
-    items: [
-      "Se cubre la superficie y la causa puede quedar debajo.",
-      "Las propuestas se comparan solo por precio por metro.",
-      "Se aprueba sin saber qué es urgente y qué puede esperar.",
-    ],
-  },
-  with: {
-    title: "Decidir con la Ficha de Hallazgos",
-    items: [
-      "Cada hallazgo queda ubicado por zona y fotografiado.",
-      "Se distingue lo que requiere atención de lo que puede programarse.",
-      "Lo que no es impermeabilización queda señalado aparte.",
-    ],
-  },
-};
-
+// La oferta vende solo la revisión. Los datos marcados [pendiente] los confirma FITA antes de publicar.
 export const offer = {
   title: "Revisión técnica de azotea, sin costo",
-  lead: "Un técnico recorre la azotea y, cuando hace falta, las áreas donde aparece el agua. Después recibes la Ficha de Hallazgos de tu azotea.",
-  reviewTitle: "Qué se revisa",
-  review: [
-    "Losa de concreto",
-    "Grietas y juntas",
-    "Pretiles y chaflanes",
-    "Pendientes y zonas de encharcamiento",
-    "Bajantes y coladeras",
-    "Impermeabilización existente",
-    "Bases de equipos, domos y tuberías",
-    "Señales de filtración en interiores, cuando corresponde",
-  ],
-  reviewNote: "Se revisan las condiciones visibles y las zonas accesibles de forma segura.",
+  lead: "Un técnico recorre la azotea y, cuando hace falta, las áreas donde aparece el agua. La visita dura [pendiente: duración] y la hace [pendiente: quién]. En [pendiente: días] días hábiles recibes la Ficha de Hallazgos de tu azotea.",
   card: {
     title: "Ficha de Hallazgos de la Azotea",
     sub: "Documento digital con fotografías y referencias por zona",
     rows: [
-      { n: "1", title: "Lo que se observó", body: "Condiciones visibles, con fotografía y ubicación en la azotea." },
-      { n: "2", title: "Lo que requiere atención", body: "Y lo que puede programarse, con el fundamento técnico de cada caso." },
-      { n: "3", title: "Lo que necesita otro especialista", body: "Señales de estructura, electricidad u otras instalaciones, anotadas aparte." },
-      { n: "4", title: "Trabajos a considerar", body: "La base para la propuesta, explicada sin tecnicismos." },
+      { n: "1", title: "Lo que se observó", body: "Con fotografía y ubicación en la azotea." },
+      { n: "2", title: "Lo que requiere atención", body: "Y lo que puede programarse." },
+      { n: "3", title: "Lo que necesita otro especialista", body: "Estructura o electricidad, anotado aparte." },
+      { n: "4", title: "Trabajos a considerar", body: "Explicados sin tecnicismos." },
     ],
-    foot: "La ficha distingue lo que se observó de sus posibles causas. Es una revisión visual: no es un dictamen estructural ni garantiza detectar todas las filtraciones.",
+    foot: "Es una revisión visual de las zonas accesibles. No es un dictamen estructural.",
   },
-  proposalTitle: "Propuesta técnica escrita, cuando procede",
-  proposal: [
-    "Alcance recomendado y zonas de intervención",
-    "Trabajos previos a impermeabilizar",
-    "Nivel de membrana y espesor",
-    "Etapas técnicamente viables",
-    "Condiciones de ejecución y de garantía",
-    "Presupuesto específico, con factura",
-  ],
-  promises: [
-    { title: "La ficha es de tu empresa", body: "Se queda contigo, contrates o no." },
-    { title: "Sin obligación de contratar", body: "Decides con la información en la mano." },
-    { title: "Nada fuera de lo aprobado", body: "Ningún trabajo adicional se ejecuta sin tu autorización." },
-  ],
+  value: "Puedes usar la ficha para comparar cualquier propuesta, la nuestra o la de otra empresa.",
+  next: "Si procede, después recibes una propuesta escrita con alcance, etapas y presupuesto, con factura. Ningún trabajo se hace sin tu autorización.",
+  season: "Una azotea mojada no se impermeabiliza bien, por eso conviene revisarla en meses secos, antes de la temporada de lluvias.",
   cta: CTA,
   eligibility:
-    "Para empresas e instituciones con azotea de losa de concreto en Tampico, Ciudad Madero y Altamira. No atendemos casa habitación ni techos de lámina. Sujeta a cobertura y agenda.",
-};
-
-// Tres niveles de membrana. Las garantías de material son las que publica cada fabricante para su producto y espesor;
-// no se presentan como garantía de FITA ni se publican años aquí. El plazo de mano de obra lo define FITA en el contrato.
-export const systems = {
-  title: "Tres niveles de membrana. Una sola forma de instalar.",
-  intro:
-    "Solo instalamos membrana prefabricada termofusionada sobre losa de concreto. El nivel se elige con los hallazgos, el uso de la azotea y el presupuesto; la preparación de la losa es la misma en los tres. La marca, la línea y el espesor quedan escritos en la propuesta.",
-  tiers: [
-    { title: "Económico", body: "Membrana APP o SBS para presupuestos ajustados." },
-    { title: "Estándar", body: "Membrana prefabricada con garantía publicada por el fabricante para cada línea y espesor." },
-    { title: "Premium", body: "Membrana de gama más alta, para azoteas donde conviene el mejor material." },
-  ],
-  warrantyTitle: "Cómo funciona la garantía",
-  warranty: [
-    {
-      title: "Garantía del material",
-      body: "La que publica el fabricante para el producto y el espesor instalados. Te entregamos su ficha técnica. No la presentamos como garantía nuestra.",
-    },
-    {
-      title: "Garantía de mano de obra FITA",
-      body: "Por escrito, sobre las zonas intervenidas. Su plazo y sus condiciones quedan en el contrato.",
-    },
-    {
-      title: "Mantenimiento anual",
-      body: "El primer año va incluido. Después, una visita anual: limpieza de coladeras y bajantes, revisión de traslapes, remates y encharcamientos, con reporte fotográfico. La garantía de mano de obra sigue vigente mientras el mantenimiento esté al día.",
-    },
-  ],
+    "Para empresas e instituciones con azotea de losa de concreto en Tampico, Ciudad Madero y Altamira. No atendemos casa habitación ni techos de lámina.",
 };
 
 export const method = {
@@ -193,51 +91,45 @@ export const method = {
     {
       n: "1",
       title: "Corrección",
-      body: "Primero se atienden los puntos críticos incluidos en el alcance: grietas, juntas, chaflanes, remates y material deteriorado.",
+      body: "Grietas, juntas, chaflanes, remates y material deteriorado.",
       img: "/imperpre/obra-proceso-equipo.jpg",
       alt: "Personal de Imperpre resanando una losa de concreto antes de impermeabilizar",
     },
     {
       n: "2",
       title: "Manejo del agua",
-      body: "Después se revisan pendientes, bajantes y lo necesario para que el agua de lluvia salga de la losa.",
+      body: "Pendientes y bajantes para que el agua salga de la losa.",
       img: "/imperpre/obra-resultado-panoramica-hero.jpg",
       alt: "Azotea con membrana prefabricada instalada y coladera pluvial",
     },
     {
       n: "3",
       title: "Cobertura",
-      body: "Al final se instala membrana prefabricada termofusionada sobre la superficie ya preparada.",
+      body: "Membrana prefabricada termofusionada sobre la superficie ya preparada.",
       img: "/imperpre/obra-instalacion-altura.jpg",
       alt: "Técnico de Imperpre termofusionando membrana prefabricada sobre un pretil",
     },
   ],
-  afterTitle: "Durante y después de la obra",
+  afterTitle: "Al terminar",
   after: [
-    { title: "Coordinación con tu operación", body: "Horarios, accesos, permisos de trabajo y condiciones de seguridad se definen con tu equipo antes de iniciar." },
-    { title: "Control de alcance", body: "Nada fuera del presupuesto aprobado se ejecuta sin autorización." },
-    { title: "Entrega documentada", body: "Relación de zonas intervenidas, fotografías del trabajo realizado y recomendaciones de mantenimiento." },
-    {
-      title: "Garantía por escrito",
-      body: "Material con la garantía del fabricante; mano de obra con garantía de FITA ligada al mantenimiento anual. Plazos y condiciones en el contrato.",
-    },
+    { title: "Entrega documentada", body: "Relación de zonas intervenidas, con fotos y recomendaciones de mantenimiento." },
   ],
-  closing:
-    "Trabajamos solo azoteas de losa de concreto, con membrana prefabricada termofusionada. No atendemos casa habitación, techos de lámina ni reparaciones estructurales.",
+  closing: "",
 };
 
+// Prueba: fotos originales de varios proyectos. Sin nombres de clientes, por decisión de FITA.
 export const works = {
-  title: "Membrana prefabricada en obras de Imperpre",
-  intro: "Fotografías reales de preparación, instalación y terminado.",
+  title: "Obras de Imperpre",
+  intro: "Fotos originales de varios proyectos. Por respeto a nuestros clientes, no publicamos sus nombres.",
   photos: [
-    { src: "/imperpre/obra-resultado-atardecer.jpg", alt: "Azotea con membrana prefabricada instalada hasta los pretiles", tag: "Terminado" },
-    { src: "/imperpre/obra-progreso-skyline.jpg", alt: "Membrana prefabricada en instalación con rollos y tanque de gas sobre la azotea", tag: "En instalación" },
-    { src: "/imperpre/obra-instalacion-altura.jpg", alt: "Instalación de membrana prefabricada en pretil a altura", tag: "Remates" },
-    { src: "/imperpre/obra-materiales-montacargas.jpg", alt: "Rollos de membrana prefabricada cargados para la obra", tag: "Material en obra" },
+    { src: "/imperpre/obra-resultado-atardecer.jpg", alt: "Azotea con membrana prefabricada instalada hasta los pretiles", tag: "Terminado: membrana hasta los pretiles" },
+    { src: "/imperpre/obra-progreso-skyline.jpg", alt: "Membrana prefabricada en instalación con rollos y tanque de gas sobre la azotea", tag: "En instalación: piso y pretiles" },
+    { src: "/imperpre/obra-instalacion-altura.jpg", alt: "Instalación de membrana prefabricada en pretil a altura", tag: "Remates: la membrana sube por el pretil, donde suelen empezar las filtraciones" },
+    { src: "/imperpre/obra-resultado-panoramica-hero.jpg", alt: "Azotea con membrana prefabricada instalada y coladera libre", tag: "Coladera libre para que el agua salga" },
   ],
   operatedBy: {
     title: "Quién responde por el servicio",
-    body: "Imperpre es el servicio de impermeabilización de Construcción y Mantenimientos FITA, S.A. de C.V., empresa de construcción de infraestructura industrial e institucional. Propuestas, contratos y facturas se emiten a su nombre.",
+    body: "Imperpre es el servicio de impermeabilización de Construcción y Mantenimientos FITA, S.A. de C.V. Propuestas, contratos y facturas se emiten a su nombre.",
     rows: [
       ["Razón social", "Construcción y Mantenimientos FITA, S.A. de C.V."],
       ["RFC", "CMF140509C49"],

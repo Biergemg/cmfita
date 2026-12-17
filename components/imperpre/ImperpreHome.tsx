@@ -3,7 +3,7 @@ import { ImperpreNavbar } from "@/components/imperpre/Navbar";
 import { ImperpreFooter } from "@/components/imperpre/Footer";
 import { RollHero } from "@/components/imperpre/RollHero";
 import { Method } from "@/components/imperpre/Method";
-import { Consequences, Decide, Discovery, Faq, Offer, Recognition, Systems, Works } from "@/components/imperpre/Sections";
+import { Discovery, Faq, Offer, Recognition, Works } from "@/components/imperpre/Sections";
 import { Valuation } from "@/components/imperpre/Valuation";
 import { MobileBar } from "@/components/imperpre/MobileBar";
 import { imperpreFontClass } from "@/components/imperpre/fonts";
@@ -18,14 +18,11 @@ export function ImperpreHome({ faqSchema }: { faqSchema: unknown }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
         <RollHero />
         <Recognition />
+        <Discovery />
         <Offer />
-        <Systems />
         <Works />
         <Valuation />
-        <Discovery />
         <Method />
-        <Consequences />
-        <Decide />
         <Faq items={faqItems} />
       </main>
       <ImperpreFooter />

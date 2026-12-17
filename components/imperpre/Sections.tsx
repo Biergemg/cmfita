@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { consequences, decide, discovery, faqTitle, offer, recognition, systems, urgent, works } from "@/components/imperpre/content";
+import { discovery, faqTitle, offer, recognition, works } from "@/components/imperpre/content";
 import styles from "@/components/imperpre/imperpre.module.css";
 
 // Reconocimiento: escenas que el responsable de mantenimiento identifica en su propio inmueble.
@@ -28,7 +28,7 @@ export function Recognition() {
   );
 }
 
-// Descubrimiento: cómo viaja el agua y por qué el parche falla.
+// Descubrimiento: cómo viaja el agua y por qué el parche falla. Es la razón de pedir la revisión.
 export function Discovery() {
   return (
     <section id="origen" className={styles.section} aria-labelledby="imp-origen">
@@ -61,111 +61,7 @@ export function Discovery() {
   );
 }
 
-// Consecuencias proporcionadas y, aparte, lo que no debe esperar una visita comercial.
-export function Consequences() {
-  return (
-    <section id="consecuencias" className={`${styles.section} ${styles.mistBg}`} aria-labelledby="imp-cons">
-      <div className={styles.wrap}>
-        <span className={styles.rule} aria-hidden="true" />
-        <h2 id="imp-cons" className={styles.h2}>
-          {consequences.title}
-        </h2>
-        <p className={styles.lead}>{consequences.intro}</p>
-        <ul className={styles.consGrid}>
-          {consequences.items.map((c) => (
-            <li key={c.title}>
-              <h3>{c.title}</h3>
-              <p>{c.body}</p>
-            </li>
-          ))}
-        </ul>
-        <aside className={styles.urgent} aria-labelledby="imp-urg">
-          <h3 id="imp-urg">{urgent.title}</h3>
-          <div className={styles.urgentGrid}>
-            {urgent.items.map((u) => (
-              <div key={u.title}>
-                <h4>{u.title}</h4>
-                <p>{u.body}</p>
-              </div>
-            ))}
-          </div>
-          <p className={styles.urgentFoot}>{urgent.foot}</p>
-        </aside>
-      </div>
-    </section>
-  );
-}
-
-// Nueva manera de decidir: conocer la azotea antes de elegir un tratamiento.
-export function Decide() {
-  return (
-    <section id="decidir" className={styles.section} aria-labelledby="imp-decidir">
-      <div className={styles.wrap}>
-        <div className={styles.decideHead}>
-          <span className={styles.rule} aria-hidden="true" />
-          <h2 id="imp-decidir" className={styles.h2}>
-            {decide.title}
-          </h2>
-          <p className={styles.lead}>{decide.body}</p>
-          <p className={styles.lead}>{decide.season}</p>
-        </div>
-        <div className={styles.compare}>
-          <div className={styles.compareOff}>
-            <h3>{decide.without.title}</h3>
-            <ul>
-              {decide.without.items.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-          </div>
-          <div className={styles.compareOn}>
-            <h3>{decide.with.title}</h3>
-            <ul>
-              {decide.with.items.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// Tres niveles de membrana (económico, estándar y premium; la marca va solo en la propuesta) y cómo se reparte la garantía: material del fabricante,
-// mano de obra FITA por escrito y mantenimiento anual. No se publican plazos que FITA no haya confirmado.
-export function Systems() {
-  return (
-    <section id="sistemas" className={`${styles.section} ${styles.mistBg}`} aria-labelledby="imp-sistemas">
-      <div className={styles.wrap}>
-        <span className={styles.rule} aria-hidden="true" />
-        <h2 id="imp-sistemas" className={styles.h2}>
-          {systems.title}
-        </h2>
-        <p className={styles.lead}>{systems.intro}</p>
-        <ul className={styles.consGrid}>
-          {systems.tiers.map((t) => (
-            <li key={t.title}>
-              <h3>{t.title}</h3>
-              <p>{t.body}</p>
-            </li>
-          ))}
-        </ul>
-        <h3 className={styles.h3}>{systems.warrantyTitle}</h3>
-        <ul className={styles.promises}>
-          {systems.warranty.map((w) => (
-            <li key={w.title}>
-              <h3>{w.title}</h3>
-              <p>{w.body}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-// La oferta: revisión técnica sin costo + Ficha de Hallazgos que se queda en la empresa.
+// La oferta: revisión técnica sin costo + Ficha de Hallazgos que se queda en la empresa. Solo vende la revisión.
 export function Offer() {
   return (
     <section id="revision" className={`${styles.section} ${styles.offerSec}`} aria-labelledby="imp-oferta">
@@ -177,13 +73,9 @@ export function Offer() {
               {offer.title}
             </h2>
             <p className={styles.lead}>{offer.lead}</p>
-            <h3 className={styles.h3}>{offer.reviewTitle}</h3>
-            <ul className={styles.tickList}>
-              {offer.review.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-            <p className={styles.small}>{offer.reviewNote}</p>
+            <p className={styles.lead}>{offer.value}</p>
+            <p className={styles.lead}>{offer.next}</p>
+            <p className={styles.lead}>{offer.season}</p>
           </div>
 
           <article className={styles.ficha} aria-labelledby="imp-ficha">
@@ -212,24 +104,6 @@ export function Offer() {
           </article>
         </div>
 
-        <div className={styles.proposal}>
-          <h3 className={styles.h3}>{offer.proposalTitle}</h3>
-          <ul className={styles.proposalList}>
-            {offer.proposal.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
-        </div>
-
-        <ul className={styles.promises}>
-          {offer.promises.map((p) => (
-            <li key={p.title}>
-              <h3>{p.title}</h3>
-              <p>{p.body}</p>
-            </li>
-          ))}
-        </ul>
-
         <div className={styles.offerCta}>
           <a className={styles.btn} href="#valoracion">
             {offer.cta}
@@ -241,6 +115,7 @@ export function Offer() {
   );
 }
 
+// Prueba: fotos originales con pies que cuentan qué se hizo, sin nombres de clientes.
 export function Works() {
   return (
     <section id="obras" className={styles.section} aria-labelledby="imp-obras">

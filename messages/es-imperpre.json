@@ -99,23 +99,8 @@
     "subtitle": "Si tienes casos específicos, el técnico los revisará en el inmueble.",
     "items": [
       {
-        "title": "¿La revisión me compromete a contratar?",
-        "description": "No. Recibes la Ficha de Hallazgos y, cuando procede, una propuesta técnica escrita. La ficha se queda en tu empresa aunque no contrates.",
-        "tag": "Compromiso"
-      },
-      {
-        "title": "¿Qué es la Ficha de Hallazgos?",
-        "description": "Un documento digital con fotografías y referencias por zona: lo que se observó, lo que requiere atención y lo que puede programarse, lo que necesita la evaluación de otro especialista y los trabajos que conviene considerar. Es una revisión visual de las zonas accesibles: no es un dictamen estructural ni garantiza detectar todas las filtraciones.",
-        "tag": "La ficha"
-      },
-      {
-        "title": "¿Cuándo recibo la ficha?",
-        "description": "Después de la visita, en formato digital. El plazo de entrega se confirma al agendar, según el tamaño y las condiciones de la azotea.",
-        "tag": "Plazos"
-      },
-      {
         "title": "¿Pueden darme un precio por WhatsApp o por metro cuadrado?",
-        "description": "El costo depende de lo que haya en la losa: estado del impermeabilizante anterior, grietas, pretiles, bajantes, tuberías, domos, bases, juntas y remates. Por eso se define en la propuesta escrita, después de la revisión.",
+        "description": "No. El costo depende de lo que haya en la losa: impermeabilizante anterior, grietas, pretiles, bajantes, domos y bases. Se define en la propuesta escrita, después de la revisión.",
         "tag": "El precio"
       },
       {
@@ -125,13 +110,8 @@
       },
       {
         "title": "¿Hay que detener la operación?",
-        "description": "El trabajo se planea para afectar lo menos posible tu operación. Horarios, accesos, zonas de trabajo, permisos internos y condiciones de seguridad se acuerdan con tu empresa antes de iniciar.",
+        "description": "El trabajo se planea con tu equipo para afectar lo menos posible: horarios, accesos, permisos y condiciones de seguridad se acuerdan antes de iniciar.",
         "tag": "Operación"
-      },
-      {
-        "title": "¿Qué garantía tiene el trabajo?",
-        "description": "Son dos garantías distintas. La del material es la que publica el fabricante para el producto y el espesor instalados; te entregamos su ficha técnica. La de mano de obra es de FITA, por escrito en el contrato, sobre las zonas intervenidas, con el plazo y las condiciones que ahí se establecen. El primer año de mantenimiento va incluido; después, la garantía de mano de obra sigue vigente mientras el mantenimiento anual esté al día. No cubre zonas no intervenidas, modificaciones posteriores ni daños estructurales.",
-        "tag": "La garantía"
       },
       {
         "title": "¿Qué material instalan?",
@@ -139,24 +119,24 @@
         "tag": "Sistemas"
       },
       {
+        "title": "¿Qué garantía tiene el trabajo?",
+        "description": "El material lleva la garantía del fabricante, y te entregamos su ficha técnica. La mano de obra lleva garantía de FITA por escrito en el contrato, sobre las zonas intervenidas [pendiente: plazo]. El primer año de mantenimiento va incluido; después, la garantía sigue vigente con el mantenimiento anual al día.",
+        "tag": "La garantía"
+      },
+      {
         "title": "¿Facturan?",
         "description": "Sí. Propuestas, contratos y facturas se emiten a nombre de Construcción y Mantenimientos FITA, S.A. de C.V.",
         "tag": "Facturación"
       },
       {
-        "title": "¿Qué pasa si encuentran un problema estructural?",
-        "description": "Lo anotamos aparte en la ficha y recomendamos una evaluación estructural antes de impermeabilizar esa zona. La impermeabilización protege la losa del agua, pero no corrige daños estructurales.",
-        "tag": "Estructura"
+        "title": "¿Y si hay agua cerca de lámparas o tableros, o varilla expuesta?",
+        "description": "Eso no espera. Corta la energía de esa zona sin tocar nada mojado y llama a un electricista. Si hay varilla expuesta o grietas que crecen, aparta al personal y pide una evaluación estructural. Si lo vemos en la revisión, queda anotado aparte en la ficha.",
+        "tag": "Urgencias"
       },
       {
         "title": "Tenemos equipos de clima, bases y domos en la azotea. ¿Los trabajan?",
-        "description": "Sí. Forman parte de los puntos que se revisan. Su tratamiento se define según la condición de cada zona y se atiende antes de colocar la membrana.",
+        "description": "Sí. Se revisan y se atienden antes de colocar la membrana.",
         "tag": "Ejecución"
-      },
-      {
-        "title": "¿Atienden techos de lámina?",
-        "description": "No. Este servicio es solo para azoteas de losa de concreto de empresas e instituciones. Tampoco atendemos casa habitación.",
-        "tag": "Alcance"
       }
     ],
     "cta": "Solicitar diagnóstico en el plantel"

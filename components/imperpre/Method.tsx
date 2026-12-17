@@ -62,10 +62,12 @@ export function Method() {
           ))}
         </ul>
       </div>
-      <p className={styles.closing}>
-        <span className={styles.rule} aria-hidden="true" />
-        {method.closing}
-      </p>
+      {method.closing ? (
+        <p className={styles.closing}>
+          <span className={styles.rule} aria-hidden="true" />
+          {method.closing}
+        </p>
+      ) : null}
     </section>
   );
 }
