@@ -4,7 +4,7 @@ import { contactEmail, contactPhone, getWhatsappUrl } from "@/lib/site";
 // prefabricada termofusionada. Sin casa habitación ni lámina. La página vende solo la revisión técnica (el diagnóstico).
 // Recorrido: reconocer la situación, entender por qué el agua no gotea donde entra, la oferta, obras, solicitar la revisión;
 // después, cómo se corrige y preguntas frecuentes (niveles de membrana y garantía van ahí).
-// No se publican marcas, clientes ni metros ejecutados. Los datos marcados [pendiente] los confirma FITA antes de publicar.
+// No se publican marcas, clientes ni metros ejecutados.
 
 export const CTA = "Solicitar revisión técnica";
 export const CTA_SHORT = "Solicitar revisión";
@@ -61,10 +61,10 @@ export const discovery = {
   caption: "Losa deteriorada en preparación · obra de Imperpre",
 };
 
-// La oferta vende solo la revisión. Los datos marcados [pendiente] los confirma FITA antes de publicar.
+// La oferta vende solo la revisión.
 export const offer = {
   title: "Revisión técnica de azotea, sin costo",
-  lead: "Un técnico recorre la azotea y, cuando hace falta, las áreas donde aparece el agua. La visita dura [pendiente: duración] y la hace [pendiente: quién]. En [pendiente: días] días hábiles recibes la Ficha de Hallazgos de tu azotea.",
+  lead: "Un ingeniero, no un vendedor, recorre la azotea y, cuando hace falta, las áreas donde aparece el agua. La visita dura de 40 minutos a una hora. En menos de 48 horas recibes la Ficha de Hallazgos de tu azotea.",
   card: {
     title: "Ficha de Hallazgos de la Azotea",
     sub: "Documento digital con fotografías y referencias por zona",
@@ -77,7 +77,7 @@ export const offer = {
     foot: "Es una revisión visual de las zonas accesibles. No es un dictamen estructural.",
   },
   value: "Puedes usar la ficha para comparar cualquier propuesta, la nuestra o la de otra empresa.",
-  next: "Si procede, después recibes una propuesta escrita con alcance, etapas y presupuesto, con factura. Ningún trabajo se hace sin tu autorización.",
+  next: "Si procede, después recibes una propuesta escrita con alcance, etapas y presupuesto, con factura y 3 años de garantía por escrito en mano de obra. Ningún trabajo se hace sin tu autorización.",
   season: "Una azotea mojada no se impermeabiliza bien, por eso conviene revisarla en meses secos, antes de la temporada de lluvias.",
   cta: CTA,
   eligibility:
