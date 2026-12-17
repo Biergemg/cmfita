@@ -163,11 +163,11 @@ export const offer = {
 export const systems = {
   title: "Tres niveles de membrana. Una sola forma de instalar.",
   intro:
-    "Solo instalamos membrana prefabricada termofusionada sobre losa de concreto. El nivel se elige con los hallazgos, el uso de la azotea y el presupuesto; la preparación de la losa es la misma en los tres.",
+    "Solo instalamos membrana prefabricada termofusionada sobre losa de concreto. El nivel se elige con los hallazgos, el uso de la azotea y el presupuesto; la preparación de la losa es la misma en los tres. La marca, la línea y el espesor quedan escritos en la propuesta.",
   tiers: [
-    { title: "Económico · Impac", body: "Membranas APP o SBS de Impac para presupuestos ajustados. La marca y el espesor quedan en la propuesta." },
-    { title: "Estándar · Protexa", body: "Membranas prefabricadas de Protexa. El fabricante publica la garantía de cada línea y espesor." },
-    { title: "Premium · Sika", body: "Membranas SikaShield de Sika, para azoteas donde conviene el material de gama más alta." },
+    { title: "Económico", body: "Membrana APP o SBS para presupuestos ajustados." },
+    { title: "Estándar", body: "Membrana prefabricada con garantía publicada por el fabricante para cada línea y espesor." },
+    { title: "Premium", body: "Membrana de gama más alta, para azoteas donde conviene el mejor material." },
   ],
   warrantyTitle: "Cómo funciona la garantía",
   warranty: [

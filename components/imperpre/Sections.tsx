@@ -132,7 +132,7 @@ export function Decide() {
   );
 }
 
-// Tres niveles de membrana (Impac, Protexa, Sika) y cómo se reparte la garantía: material del fabricante,
+// Tres niveles de membrana (económico, estándar y premium; la marca va solo en la propuesta) y cómo se reparte la garantía: material del fabricante,
 // mano de obra FITA por escrito y mantenimiento anual. No se publican plazos que FITA no haya confirmado.
 export function Systems() {
   return (
