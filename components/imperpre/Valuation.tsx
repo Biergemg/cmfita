@@ -4,57 +4,28 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
-import { isOutOfScope, missingAnswers, valuation } from "@/components/imperpre/content";
+import { missingAnswers, valuation } from "@/components/imperpre/content";
 import styles from "@/components/imperpre/imperpre.module.css";
 import { hasConsent, trackLead } from "@/lib/analytics";
 import { contactEmail, contactPhone } from "@/lib/site";
 
-type Choice = { name: string; prefix: string; legend: string; options: readonly string[]; value?: string; set: (v: string) => void };
-
-function Choices({ c }: { c: Choice }) {
-  return (
-    <fieldset className={styles.fieldset}>
-      <legend className={styles.legend}>{c.legend}</legend>
-      <div className={styles.seg}>
-        {c.options.map((o, i) => (
-          <span key={o} className={styles.opt}>
-            <input type="radio" name={c.name} id={`${c.prefix}-${i}`} checked={c.value === o} onChange={() => c.set(o)} />
-            <label htmlFor={`${c.prefix}-${i}`}>{o}</label>
-          </span>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-// Solicitud de revisión con calificación breve: empresa, quién escribe, teléfono, tipo de inmueble, municipio, losa, superficie y goteras.
-// Al enviar se registra la solicitud y se pasa a la página de gracias; el equipo llama para confirmar la visita.
-// Si falta una respuesta, se indica cuál y no se envía. Antes del formulario no hay WhatsApp.
+// Solicitud de revisión en 5 datos: superficie, razón social, persona responsable, WhatsApp y correo.
+// Al enviar se registra la solicitud y se pasa a la página de gracias; el equipo confirma la visita por WhatsApp o llamada.
+// Si falta un dato, se indica cuál y no se envía. Antes del formulario no hay WhatsApp.
 export function Valuation() {
+  const [size, setSize] = useState<string>();
   const [company, setCompany] = useState("");
   const [who, setWho] = useState("");
   const [phone, setPhone] = useState("");
-  const [propertyType, setPropertyType] = useState<string>();
-  const [municipality, setMunicipality] = useState<string>();
-  const [roof, setRoof] = useState<string>();
-  const [size, setSize] = useState<string>();
-  const [active, setActive] = useState<string>();
+  const [email, setEmail] = useState("");
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const errRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  const input = { company: company.trim(), who: who.trim(), phone: phone.trim(), propertyType, municipality, roof, size, active };
+  const input = { size, company: company.trim(), who: who.trim(), phone: phone.trim(), email: email.trim() };
   const missing = missingAnswers(input);
-  const outOfScope = isOutOfScope(input);
-
-  const choices: Choice[] = [
-    { name: "imp-type", prefix: "imp-t", legend: "Tipo de inmueble", options: valuation.propertyTypes, value: propertyType, set: setPropertyType },
-    { name: "imp-mun", prefix: "imp-m", legend: "¿Dónde está?", options: valuation.municipalities, value: municipality, set: setMunicipality },
-    { name: "imp-roof", prefix: "imp-r", legend: "Tipo de azotea", options: valuation.roofs, value: roof, set: setRoof },
-    { name: "imp-size", prefix: "imp-z", legend: "Superficie aproximada de la azotea", options: valuation.sizes, value: size, set: setSize },
-    { name: "imp-active", prefix: "imp-a", legend: "¿Hay goteras?", options: valuation.active, value: active, set: setActive },
-  ];
+  const isMissing = (id: string) => (tried && missing.some((m) => m.id === id) ? true : undefined);
 
   const onSend = () => {
     if (sending) return;
@@ -73,7 +44,7 @@ export function Valuation() {
     fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...input, outOfScope, page: window.location.pathname, utm, eventId, consent: hasConsent() }),
+      body: JSON.stringify({ ...input, page: window.location.pathname, utm, eventId, consent: hasConsent() }),
       keepalive: true,
     }).catch(() => undefined);
     trackLead("valoracion", eventId);
@@ -99,27 +70,41 @@ export function Valuation() {
             {valuation.intro}
           </p>
 
+          <fieldset className={styles.fieldset}>
+            <legend className={styles.legend}>{valuation.sizeLegend}</legend>
+            <div className={styles.seg}>
+              {valuation.sizes.map((o, i) => (
+                <span key={o} className={styles.opt}>
+                  <input type="radio" name="imp-size" id={`imp-z-${i}`} checked={size === o} onChange={() => setSize(o)} />
+                  <label htmlFor={`imp-z-${i}`}>{o}</label>
+                </span>
+              ))}
+            </div>
+          </fieldset>
+
           <div className={styles.fields}>
             <div className={styles.field}>
-              <label htmlFor="imp-company">Empresa o institución</label>
+              <label htmlFor="imp-company">{valuation.companyLabel}</label>
               <input
                 id="imp-company"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 autoComplete="organization"
-                placeholder="Razón social o nombre comercial"
-                aria-invalid={tried && !company.trim() ? true : undefined}
+                placeholder={valuation.companyPlaceholder}
+                required
+                aria-invalid={isMissing("imp-company")}
               />
             </div>
             <div className={styles.field}>
-              <label htmlFor="imp-who">Tu nombre y cargo</label>
+              <label htmlFor="imp-who">{valuation.whoLabel}</label>
               <input
                 id="imp-who"
                 value={who}
                 onChange={(e) => setWho(e.target.value)}
                 autoComplete="name"
-                placeholder="Ej. gerente de mantenimiento"
-                aria-invalid={tried && !who.trim() ? true : undefined}
+                placeholder={valuation.whoPlaceholder}
+                required
+                aria-invalid={isMissing("imp-who")}
               />
             </div>
             <div className={styles.field}>
@@ -133,20 +118,24 @@ export function Valuation() {
                 autoComplete="tel"
                 placeholder={valuation.phonePlaceholder}
                 required
-                aria-invalid={tried && phone.replace(/\D/g, "").length < 10 ? true : undefined}
+                aria-invalid={isMissing("imp-phone")}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="imp-email">{valuation.emailLabel}</label>
+              <input
+                id="imp-email"
+                type="email"
+                inputMode="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                placeholder={valuation.emailPlaceholder}
+                required
+                aria-invalid={isMissing("imp-email")}
               />
             </div>
           </div>
-
-          {choices.map((c) => (
-            <Choices key={c.name} c={c} />
-          ))}
-
-          {outOfScope && (
-            <p className={styles.scopeNote} role="status">
-              {valuation.outOfScope}
-            </p>
-          )}
 
           <div className={styles.incentive}>
             <h3>{valuation.incentiveTitle}</h3>

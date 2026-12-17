@@ -91,10 +91,11 @@ test.describe('Imperpre: oferta, calificación y conversión', () => {
     await send.click();
     expect(await popup).toBeNull();
     const alert = page.locator('#valoracion [role="alert"]');
-    await expect(alert).toContainText('nombre de la empresa');
-    await expect(alert).toContainText('tu nombre y cargo');
-    await expect(alert).toContainText('tipo de azotea');
     await expect(alert).toContainText('superficie aproximada');
+    await expect(alert).toContainText('razón social');
+    await expect(alert).toContainText('nombre de la persona responsable');
+    await expect(alert).toContainText('número de WhatsApp');
+    await expect(alert).toContainText('correo');
   });
 
   test('sin WhatsApp antes del formulario: la solicitud va a gracias sin abrir WhatsApp', async ({ page }) => {
@@ -105,22 +106,16 @@ test.describe('Imperpre: oferta, calificación y conversión', () => {
       body = route.request().postDataJSON();
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
+    await page.check('#imp-z-1', { force: true });
     await page.fill('#imp-company', 'Bodegas Prueba');
-    await page.fill('#imp-who', 'Ana, gerente de mantenimiento');
+    await page.fill('#imp-who', 'Ana Pérez');
     await page.fill('#imp-phone', '833 123 4567');
-    for (const id of ['#imp-t-0', '#imp-m-0', '#imp-r-0', '#imp-z-1', '#imp-a-0']) await page.check(id, { force: true });
-    await expect(page.locator('#valoracion [role="status"]')).toHaveCount(0);
+    await page.fill('#imp-email', 'ana@bodegasprueba.mx');
     const popup = page.waitForEvent('popup', { timeout: 1500 }).catch(() => null);
     await page.locator('#valoracion button', { hasText: 'Pedir mi revisión sin costo' }).click();
     expect(await popup).toBeNull();
     await page.waitForURL('**/es/gracias');
-    expect(body).toMatchObject({ company: 'Bodegas Prueba', phone: '833 123 4567' });
-  });
-
-  test('casos fuera de alcance reciben una nota clara (sin bloquear el envío)', async ({ page }) => {
-    await open(page);
-    await page.check('#imp-r-1', { force: true });
-    await expect(page.locator('#valoracion [role="status"]')).toContainText('losa de concreto');
+    expect(body).toMatchObject({ company: 'Bodegas Prueba', phone: '833 123 4567', email: 'ana@bodegasprueba.mx', size: '300 a 1,000 m²' });
   });
 
   test('pie: aviso de independencia respecto de Meta debajo de los enlaces legales', async ({ page }) => {

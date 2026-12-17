@@ -22,11 +22,10 @@ export default function GraciasPage() {
           <p className="mb-2 text-xs uppercase tracking-[0.2em] text-industrial-500">Imperpre · Operado por FITA</p>
           <h1 className="mb-4 text-3xl font-bold text-steel-light md:text-4xl">Recibimos tu solicitud</h1>
           <p className="mb-6 text-base leading-relaxed text-industrial-300">
-            Te llamaremos al teléfono que dejaste para confirmar la fecha de la visita. Si prefieres, también puedes escribirnos
-            por WhatsApp.
+            Te contactaremos por WhatsApp o llamada al número que dejaste para confirmar la fecha de la visita.
           </p>
           <ol className="mb-8 ml-5 list-decimal space-y-2 text-sm leading-relaxed text-industrial-300">
-            <li>Te llamamos para confirmar la fecha y la hora de la revisión.</li>
+            <li>Te confirmamos por WhatsApp o llamada la fecha y la hora de la revisión.</li>
             <li>Visitamos el inmueble y revisamos la losa por arriba y por abajo.</li>
             <li>Te entregamos la Ficha de Hallazgos. Se queda en tu empresa, contrates o no.</li>
           </ol>

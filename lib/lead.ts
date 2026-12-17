@@ -1,13 +1,15 @@
 import { z } from "zod";
 
 // Solicitud de revisión técnica de Imperpre. Mismos campos que el formulario de la landing (components/imperpre/Valuation).
+// Los campos de inmueble, municipio, azotea y goteras ya no se preguntan; se aceptan para no perder solicitudes de versiones anteriores.
 const answer = z.string().trim().max(80).optional().or(z.literal(""));
 
 export const imperpreLeadSchema = z.object({
   company: z.string().trim().min(2).max(120),
   who: z.string().trim().min(2).max(120),
-  // Obligatorio en el formulario; opcional aquí para no perder una solicitud enviada desde una versión anterior de la página.
+  // WhatsApp y correo son obligatorios en el formulario; opcionales aquí para no perder una solicitud de una versión anterior.
   phone: z.string().trim().max(30).optional().or(z.literal("")),
+  email: z.string().trim().max(160).email().optional().or(z.literal("")),
   propertyType: answer,
   municipality: answer,
   roof: answer,
@@ -31,16 +33,16 @@ export function leadSummary(lead: ImperpreLead, id: string, receivedAt: string):
     `Solicitud ${id} · ${receivedAt}`,
     `Empresa: ${lead.company}`,
     `Contacto: ${lead.who}`,
-    `Teléfono: ${lead.phone || "N/D"}`,
-    `Inmueble: ${lead.propertyType || "N/D"}`,
-    `Municipio: ${lead.municipality || "N/D"}`,
-    `Azotea: ${lead.roof || "N/D"}`,
+    `WhatsApp: ${lead.phone || "N/D"}`,
+    `Correo: ${lead.email || "N/D"}`,
     `Superficie: ${lead.size || "N/D"}`,
-    `Goteras: ${lead.active || "N/D"}`,
-    `Fuera de alcance: ${lead.outOfScope ? "sí" : "no"}`,
+    ...(lead.propertyType ? [`Inmueble: ${lead.propertyType}`] : []),
+    ...(lead.municipality ? [`Municipio: ${lead.municipality}`] : []),
+    ...(lead.roof ? [`Azotea: ${lead.roof}`] : []),
+    ...(lead.active ? [`Goteras: ${lead.active}`] : []),
     `Página: ${lead.page || "N/D"}`,
     `Campaña: ${utm}`,
     "",
-    "Llama al teléfono de arriba para confirmar la fecha de la visita.",
+    "Confirma la fecha de la visita por WhatsApp o llamada al número de arriba.",
   ].join("\n");
 }

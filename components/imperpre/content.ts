@@ -142,81 +142,49 @@ export const works = {
 
 export const faqTitle = "Antes de solicitar la revisión";
 
-// Calificación: empresa, quién escribe, tipo de inmueble, municipio, losa de concreto, superficie y urgencia.
-// La superficie se pregunta en rangos desde 100 m²; casa habitación y lámina reciben una nota de fuera de alcance.
+// Solicitud en 5 datos: superficie, razón social, persona responsable, WhatsApp y correo.
+// Lo que califica es la superficie; el tipo de inmueble no cambia la atención.
 export const valuation = {
   title: "Solicita la revisión técnica de tu azotea",
-  intro: "Responde con unos toques. Te llamamos al teléfono que dejes para confirmar la fecha de la visita.",
-  propertyTypes: ["Nave industrial o bodega", "Oficinas o comercio", "Hotel, hospital o colegio", "Edificio o condominio", "Casa habitación"],
-  municipalities: ["Tampico", "Ciudad Madero", "Altamira", "Otro municipio"],
-  roofs: ["Losa de concreto", "Lámina", "No estoy seguro"],
+  intro: "Déjanos tus datos y te confirmamos la fecha de la visita por WhatsApp o llamada.",
+  sizeLegend: "Superficie aproximada de la azotea",
   sizes: ["100 a 300 m²", "300 a 1,000 m²", "Más de 1,000 m²", "No lo sé"],
-  active: ["Sí, hay goteras ahora", "En las últimas lluvias", "No por ahora"],
-  outOfScope:
-    "Este servicio atiende empresas e instituciones con azotea de losa de concreto en Tampico, Ciudad Madero y Altamira. No atendemos casa habitación ni techos de lámina. Si tu caso es distinto, puedes enviar el mensaje y te diremos si podemos ayudarte.",
-  missing: "Para enviar la solicitud falta responder:",
+  companyLabel: "Razón social",
+  companyPlaceholder: "Nombre de la empresa o institución",
+  whoLabel: "Nombre de la persona responsable",
+  whoPlaceholder: "A quién nos dirigimos",
+  phoneLabel: "Número de WhatsApp",
+  phonePlaceholder: "10 dígitos",
+  emailLabel: "Correo",
+  emailPlaceholder: "nombre@empresa.com",
+  missing: "Para enviar la solicitud falta:",
   incentiveTitle: "Lo que recibes",
   incentive: "Después de la visita, la Ficha de Hallazgos de tu azotea. Se queda en tu empresa, contrates o no.",
   cta: CTA,
-  phoneLabel: "Teléfono para confirmar la visita",
-  phonePlaceholder: "10 dígitos",
   fine: "Sin costo y sin compromiso. Sujeta a cobertura y agenda.",
 };
 
 export type ValuationInput = {
+  size?: string;
   company: string;
   who: string;
   phone?: string;
-  propertyType?: string;
-  municipality?: string;
-  roof?: string;
-  size?: string;
-  active?: string;
+  email?: string;
 };
 
-const ACTIVE_TEXT: Record<string, string> = {
-  "Sí, hay goteras ahora": "hay goteras ahora",
-  "En las últimas lluvias": "hubo goteras en las últimas lluvias",
-  "No por ahora": "por ahora no hay goteras",
-};
+export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 
-export function buildValuationMessage(input: ValuationInput): string {
-  const kind = input.propertyType ? ` (${input.propertyType.toLowerCase()})` : "";
-  const town =
-    input.municipality && input.municipality !== "Otro municipio"
-      ? ` en ${input.municipality}`
-      : input.municipality
-        ? " fuera de Tampico, Madero y Altamira"
-        : "";
-  const place = `${input.company ? input.company : "una empresa"}${kind}${town}`;
-  const from = input.who ? `Soy ${input.who}, de ${place}.` : `Escribo de ${place}.`;
-  const lines = [`Hola, Imperpre. ${from}`, "Quiero solicitar la revisión técnica de la azotea, sin costo."];
-  const facts = [
-    input.roof ? `Azotea: ${input.roof.toLowerCase()}` : "",
-    input.size ? `Superficie aproximada: ${input.size}` : "",
-    input.active ? `Goteras: ${ACTIVE_TEXT[input.active] ?? input.active.toLowerCase()}` : "",
-  ].filter(Boolean);
-  if (facts.length) lines.push(`${facts.join(". ")}.`);
-  lines.push("¿Qué días tienen disponibles para la visita?");
-  return lines.join("\n");
-}
-
-// Respuestas necesarias para calificar la solicitud antes de agendar.
+// Datos necesarios para agendar la visita.
 export function missingAnswers(input: ValuationInput): Array<{ id: string; label: string }> {
   const out: Array<{ id: string; label: string }> = [];
-  if (!input.company.trim()) out.push({ id: "imp-company", label: "nombre de la empresa" });
-  if (!input.who.trim()) out.push({ id: "imp-who", label: "tu nombre y cargo" });
-  if ((input.phone ?? "").replace(/\D/g, "").length < 10) out.push({ id: "imp-phone", label: "teléfono" });
-  if (!input.propertyType) out.push({ id: "imp-t-0", label: "tipo de inmueble" });
-  if (!input.municipality) out.push({ id: "imp-m-0", label: "municipio" });
-  if (!input.roof) out.push({ id: "imp-r-0", label: "tipo de azotea" });
   if (!input.size) out.push({ id: "imp-z-0", label: "superficie aproximada" });
-  if (!input.active) out.push({ id: "imp-a-0", label: "si hay goteras" });
+  if (!input.company.trim()) out.push({ id: "imp-company", label: "razón social" });
+  if (!input.who.trim()) out.push({ id: "imp-who", label: "nombre de la persona responsable" });
+  if ((input.phone ?? "").replace(/\D/g, "").length < 10) out.push({ id: "imp-phone", label: "número de WhatsApp (10 dígitos)" });
+  const email = (input.email ?? "").trim();
+  if (!email) out.push({ id: "imp-email", label: "correo" });
+  else if (!isEmail(email)) out.push({ id: "imp-email", label: "correo válido" });
   return out;
-}
-
-export function isOutOfScope(input: ValuationInput): boolean {
-  return input.propertyType === "Casa habitación" || input.municipality === "Otro municipio" || input.roof === "Lámina";
 }
 
 export const footerWhatsappMessage = "Hola, Imperpre. Ya llené mi formulario de revisión.";

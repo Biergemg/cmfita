@@ -7,7 +7,7 @@ import { fbcFrom, hasMetaCapi, readCookie, sendMetaEvents } from "@/lib/meta-cap
 import { checkRateLimit } from "@/lib/rate-limit";
 
 // Registro de solicitudes de revisión de Imperpre. Se llama al enviar el formulario, antes de pasar a la página de gracias;
-// el equipo llama al teléfono de la solicitud para confirmar la visita. Destinos, cada uno activo solo si su variable de entorno existe:
+// el equipo confirma la visita por WhatsApp o llamada al número de la solicitud. Destinos, cada uno activo solo si su variable de entorno existe:
 // - Registro en los logs del servidor (siempre).
 // - Correo con Resend: RESEND_API_KEY, CONTACT_FROM_EMAIL y LEAD_TO_EMAIL (o CONTACT_TO_EMAIL).
 // - Webhook para guardar en una hoja de cálculo (por ejemplo, un Apps Script): LEAD_WEBHOOK_URL.
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
             eventName: "Lead",
             eventId: lead.eventId,
             sourceUrl: meta.url,
-            user: { ip: meta.ip, userAgent: meta.ua, fbp: meta.fbp, fbc: meta.fbc, phone: lead.phone || undefined, externalId: id },
+            user: { ip: meta.ip, userAgent: meta.ua, fbp: meta.fbp, fbc: meta.fbc, phone: lead.phone || undefined, email: lead.email || undefined, externalId: id },
             customData: { content_name: "valoracion" },
           },
         ]).then(() => {
@@ -105,14 +105,18 @@ export async function POST(request: Request) {
         site: "Imperpre",
         subject: `Imperpre · solicitud de revisión · ${lead.company}`,
         text: leadSummary(lead, id, receivedAt),
+        replyTo: lead.email || undefined,
         fields: {
           empresa: lead.company,
           contacto: lead.who,
+          correo: lead.email || "",
           telefono: lead.phone || "",
           tipo: lead.propertyType || "",
           ubicacion: lead.municipality || "",
           superficie: lead.size || "",
-          detalle: `Azotea: ${lead.roof || "N/D"} · Goteras: ${lead.active || "N/D"} · Confirmar por teléfono`,
+          detalle: [lead.roof ? `Azotea: ${lead.roof}` : "", lead.active ? `Goteras: ${lead.active}` : "", "Confirmar por WhatsApp o llamada"]
+            .filter(Boolean)
+            .join(" · "),
           fueraDeAlcance: lead.outOfScope ? "sí" : "no",
           pagina: lead.page || "",
           utm,

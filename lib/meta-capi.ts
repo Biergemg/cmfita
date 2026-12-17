@@ -16,6 +16,7 @@ export type MetaUserData = {
   fbp?: string;
   fbc?: string;
   phone?: string;
+  email?: string;
   externalId?: string;
 };
 
@@ -69,6 +70,8 @@ export function buildEvent(e: MetaEvent) {
   if (e.user.fbc) user.fbc = e.user.fbc;
   const phone = e.user.phone ? normalizePhone(e.user.phone) : undefined;
   if (phone) user.ph = [sha256(phone)];
+  const email = e.user.email?.trim().toLowerCase();
+  if (email) user.em = [sha256(email)];
   if (e.user.externalId) user.external_id = [sha256(e.user.externalId)];
   return {
     event_name: e.eventName,

@@ -12,6 +12,7 @@ const lead = {
   company: 'Bodegas Prueba',
   who: 'Ana, gerente de mantenimiento',
   phone: '833 123 4567',
+  email: 'ana@bodegasprueba.mx',
   propertyType: 'Nave industrial o bodega',
   municipality: 'Tampico',
   roof: 'Losa de concreto',
@@ -54,7 +55,8 @@ describe('POST /api/lead (Imperpre)', () => {
     expect(json.saved).toEqual(['log', 'email']);
     expect(send).toHaveBeenCalledOnce();
     expect(send.mock.calls[0]![0].text).toContain('Empresa: Bodegas Prueba');
-    expect(send.mock.calls[0]![0].text).toContain('Teléfono: 833 123 4567');
+    expect(send.mock.calls[0]![0].text).toContain('WhatsApp: 833 123 4567');
+    expect(send.mock.calls[0]![0].text).toContain('Correo: ana@bodegasprueba.mx');
     expect(send.mock.calls[0]![0].text).toContain('utm_source=facebook');
   });
 
