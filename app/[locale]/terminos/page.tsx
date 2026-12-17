@@ -26,7 +26,7 @@ export default function TerminosPage() {
             <h1 className="mb-3 text-3xl font-bold text-steel-light md:text-4xl">
               Términos y condiciones
             </h1>
-            <p className="text-sm text-industrial-500">Última actualización: 15 de noviembre de 2026</p>
+            <p className="text-sm text-industrial-500">Última actualización: 16 de diciembre de 2026</p>
           </div>
 
           {/* Intro */}
@@ -221,6 +221,11 @@ export default function TerminosPage() {
               <p className="mb-3 text-industrial-400">
                 Cualquier garantía, revisión correctiva o responsabilidad posterior deberá estar
                 establecida por escrito en la propuesta, contrato o documento de entrega correspondiente.
+              </p>
+              <p className="mb-3 text-industrial-400">
+                Para la impermeabilización con membrana prefabricada, la mano de obra tiene 3 años de
+                garantía sobre la zona intervenida, con una visita gratis de mantenimiento preventivo
+                durante el primer año. Las condiciones y exclusiones se establecen en la propuesta escrita.
               </p>
               <p className="mb-3 text-industrial-400">
                 En términos generales, cualquier revisión correctiva estará limitada a:
