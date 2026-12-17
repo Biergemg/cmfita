@@ -1,4 +1,4 @@
-import { contactEmail, contactPhone, getWhatsappUrl } from "@/lib/site";
+import { contactEmail, contactPhone } from "@/lib/site";
 
 // Texto de la landing de Imperpre para empresas e instituciones (B2B). Alcance: solo losa de concreto y solo membrana
 // prefabricada termofusionada. Sin casa habitación ni lámina. La página vende solo la revisión técnica (el diagnóstico).
@@ -146,7 +146,7 @@ export const faqTitle = "Antes de solicitar la revisión";
 // La superficie se pregunta en rangos desde 100 m²; casa habitación y lámina reciben una nota de fuera de alcance.
 export const valuation = {
   title: "Solicita la revisión técnica de tu azotea",
-  intro: "Responde con unos toques y armamos el mensaje de WhatsApp por ti. Tú decides si lo envías.",
+  intro: "Responde con unos toques. Te llamamos al teléfono que dejes para confirmar la fecha de la visita.",
   propertyTypes: ["Nave industrial o bodega", "Oficinas o comercio", "Hotel, hospital o colegio", "Edificio o condominio", "Casa habitación"],
   municipalities: ["Tampico", "Ciudad Madero", "Altamira", "Otro municipio"],
   roofs: ["Losa de concreto", "Lámina", "No estoy seguro"],
@@ -154,11 +154,11 @@ export const valuation = {
   active: ["Sí, hay goteras ahora", "En las últimas lluvias", "No por ahora"],
   outOfScope:
     "Este servicio atiende empresas e instituciones con azotea de losa de concreto en Tampico, Ciudad Madero y Altamira. No atendemos casa habitación ni techos de lámina. Si tu caso es distinto, puedes enviar el mensaje y te diremos si podemos ayudarte.",
-  missing: "Para enviar el mensaje falta responder:",
+  missing: "Para enviar la solicitud falta responder:",
   incentiveTitle: "Lo que recibes",
   incentive: "Después de la visita, la Ficha de Hallazgos de tu azotea. Se queda en tu empresa, contrates o no.",
   cta: CTA,
-  phoneLabel: "WhatsApp o teléfono para confirmar la visita",
+  phoneLabel: "Teléfono para confirmar la visita",
   phonePlaceholder: "10 dígitos",
   fine: "Sin costo y sin compromiso. Sujeta a cobertura y agenda.",
 };
@@ -206,7 +206,7 @@ export function missingAnswers(input: ValuationInput): Array<{ id: string; label
   const out: Array<{ id: string; label: string }> = [];
   if (!input.company.trim()) out.push({ id: "imp-company", label: "nombre de la empresa" });
   if (!input.who.trim()) out.push({ id: "imp-who", label: "tu nombre y cargo" });
-  if ((input.phone ?? "").replace(/\D/g, "").length < 10) out.push({ id: "imp-phone", label: "WhatsApp o teléfono" });
+  if ((input.phone ?? "").replace(/\D/g, "").length < 10) out.push({ id: "imp-phone", label: "teléfono" });
   if (!input.propertyType) out.push({ id: "imp-t-0", label: "tipo de inmueble" });
   if (!input.municipality) out.push({ id: "imp-m-0", label: "municipio" });
   if (!input.roof) out.push({ id: "imp-r-0", label: "tipo de azotea" });
@@ -219,6 +219,5 @@ export function isOutOfScope(input: ValuationInput): boolean {
   return input.propertyType === "Casa habitación" || input.municipality === "Otro municipio" || input.roof === "Lámina";
 }
 
-export const footerWhatsappMessage = "Hola, Imperpre. Quiero solicitar la revisión técnica de la azotea de mi empresa.";
+export const footerWhatsappMessage = "Hola, Imperpre. Ya llené mi formulario de revisión.";
 
-export const valuationUrl = (message: string) => getWhatsappUrl(message);

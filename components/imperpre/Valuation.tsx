@@ -4,10 +4,9 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
-import { buildValuationMessage, isOutOfScope, missingAnswers, valuation, valuationUrl } from "@/components/imperpre/content";
+import { isOutOfScope, missingAnswers, valuation } from "@/components/imperpre/content";
 import styles from "@/components/imperpre/imperpre.module.css";
-import { WhatsappIcon } from "@/components/ui/WhatsappIcon";
-import { hasConsent, trackLead, trackWhatsappClick } from "@/lib/analytics";
+import { hasConsent, trackLead } from "@/lib/analytics";
 import { contactEmail, contactPhone } from "@/lib/site";
 
 type Choice = { name: string; prefix: string; legend: string; options: readonly string[]; value?: string; set: (v: string) => void };
@@ -29,7 +28,8 @@ function Choices({ c }: { c: Choice }) {
 }
 
 // Solicitud de revisión con calificación breve: empresa, quién escribe, teléfono, tipo de inmueble, municipio, losa, superficie y goteras.
-// Quien escribe ve el mensaje antes de enviarlo; si falta una respuesta, se indica cuál y no se abre WhatsApp.
+// Al enviar se registra la solicitud y se pasa a la página de gracias; el equipo llama para confirmar la visita.
+// Si falta una respuesta, se indica cuál y no se envía. Antes del formulario no hay WhatsApp.
 export function Valuation() {
   const [company, setCompany] = useState("");
   const [who, setWho] = useState("");
@@ -40,11 +40,11 @@ export function Valuation() {
   const [size, setSize] = useState<string>();
   const [active, setActive] = useState<string>();
   const [tried, setTried] = useState(false);
+  const [sending, setSending] = useState(false);
   const errRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
   const input = { company: company.trim(), who: who.trim(), phone: phone.trim(), propertyType, municipality, roof, size, active };
-  const message = buildValuationMessage(input);
   const missing = missingAnswers(input);
   const outOfScope = isOutOfScope(input);
 
@@ -56,15 +56,15 @@ export function Valuation() {
     { name: "imp-active", prefix: "imp-a", legend: "¿Hay goteras?", options: valuation.active, value: active, set: setActive },
   ];
 
-  const onSend = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const onSend = () => {
+    if (sending) return;
     if (missing.length) {
-      e.preventDefault();
       setTried(true);
       requestAnimationFrame(() => errRef.current?.focus());
       return;
     }
-    trackWhatsappClick("valoracion");
-    // Se registra la solicitud antes de que la persona envíe el WhatsApp; keepalive la completa aunque cambie de página.
+    setSending(true);
+    // keepalive completa el registro aunque la página cambie a la de gracias.
     const utm: Record<string, string> = {};
     new URLSearchParams(window.location.search).forEach((v, k) => {
       if (k.startsWith("utm_") || k === "fbclid") utm[k] = v.slice(0, 200);
@@ -155,10 +155,6 @@ export function Valuation() {
         </div>
 
         <div className={styles.preview}>
-          <h3>Mensaje que se enviará por WhatsApp</h3>
-          <div className={styles.msg} aria-live="polite">
-            {message}
-          </div>
           {tried && missing.length > 0 && (
             <div className={styles.formError} role="alert" tabIndex={-1} ref={errRef}>
               <p>{valuation.missing}</p>
@@ -171,10 +167,9 @@ export function Valuation() {
               </ul>
             </div>
           )}
-          <a className={styles.btn} href={valuationUrl(message)} target="_blank" rel="noopener noreferrer" onClick={onSend}>
-            <WhatsappIcon />
+          <button type="button" className={styles.btn} onClick={onSend} disabled={sending}>
             {valuation.cta}
-          </a>
+          </button>
           <small className={styles.fine}>{valuation.fine}</small>
           <p className={styles.direct}>
             ¿Prefieres llamar o escribir un correo? <a href={`tel:${contactPhone.replace(/\s/g, "")}`}>{contactPhone}</a> ·{" "}

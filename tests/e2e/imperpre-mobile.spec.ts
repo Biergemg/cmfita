@@ -71,7 +71,7 @@ test.describe('Imperpre móvil (<=760px)', () => {
 
   test('la barra fija no aparece sobre el formulario', async ({ page }) => {
     await open(page);
-    await page.locator('#valoracion a[href*="wa.me"]').scrollIntoViewIfNeeded();
+    await page.locator('#valoracion button', { hasText: 'Pedir mi revisión sin costo' }).scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     await expect(page.locator('[class*="mobileBar"]')).toHaveAttribute('data-hidden', 'true');
   });
@@ -84,9 +84,9 @@ test.describe('Imperpre: oferta, calificación y conversión', () => {
     await expect(page.getByText('Se queda contigo, contrates o no.')).toBeVisible();
   });
 
-  test('sin las respuestas de calificación no se abre WhatsApp y se indica qué falta', async ({ page }) => {
+  test('sin las respuestas de calificación no se envía y se indica qué falta', async ({ page }) => {
     await open(page);
-    const send = page.locator('#valoracion a[href*="wa.me"]');
+    const send = page.locator('#valoracion button', { hasText: 'Pedir mi revisión sin costo' });
     const popup = page.waitForEvent('popup', { timeout: 1500 }).catch(() => null);
     await send.click();
     expect(await popup).toBeNull();
@@ -97,17 +97,24 @@ test.describe('Imperpre: oferta, calificación y conversión', () => {
     await expect(alert).toContainText('superficie aproximada');
   });
 
-  test('mensaje de WhatsApp calificado al número de FITA', async ({ page }) => {
+  test('sin WhatsApp antes del formulario: la solicitud va a gracias sin abrir WhatsApp', async ({ page }) => {
     await open(page);
+    await expect(page.locator('a[href*="wa.me"], a[href*="api.whatsapp"]')).toHaveCount(0);
+    let body: Record<string, unknown> | null = null;
+    await page.route('**/api/lead', async (route) => {
+      body = route.request().postDataJSON();
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    });
     await page.fill('#imp-company', 'Bodegas Prueba');
     await page.fill('#imp-who', 'Ana, gerente de mantenimiento');
+    await page.fill('#imp-phone', '833 123 4567');
     for (const id of ['#imp-t-0', '#imp-m-0', '#imp-r-0', '#imp-z-1', '#imp-a-0']) await page.check(id, { force: true });
     await expect(page.locator('#valoracion [role="status"]')).toHaveCount(0);
-    const href = await page.locator('#valoracion a[href*="wa.me"]').getAttribute('href');
-    expect(href).toContain('https://wa.me/528335181171?text=');
-    const msg = decodeURIComponent(href!.split('text=')[1]);
-    expect(msg).toContain('Soy Ana, gerente de mantenimiento, de Bodegas Prueba (nave industrial o bodega) en Tampico.');
-    expect(msg).toContain('Azotea: losa de concreto. Superficie aproximada: 300 a 1,000 m². Goteras: hay goteras ahora.');
+    const popup = page.waitForEvent('popup', { timeout: 1500 }).catch(() => null);
+    await page.locator('#valoracion button', { hasText: 'Pedir mi revisión sin costo' }).click();
+    expect(await popup).toBeNull();
+    await page.waitForURL('**/es/gracias');
+    expect(body).toMatchObject({ company: 'Bodegas Prueba', phone: '833 123 4567' });
   });
 
   test('casos fuera de alcance reciben una nota clara (sin bloquear el envío)', async ({ page }) => {

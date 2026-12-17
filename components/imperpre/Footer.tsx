@@ -1,11 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { footerWhatsappMessage } from "@/components/imperpre/content";
 import { CookiePrefsButton } from "@/components/imperpre/CookiePrefsButton";
 import { imperpreFontClass } from "@/components/imperpre/fonts";
 import styles from "@/components/imperpre/imperpre.module.css";
-import { contactEmail, contactPhone, getWhatsappUrl } from "@/lib/site";
+import { contactEmail, contactPhone } from "@/lib/site";
 
 export function ImperpreFooter() {
   return (
@@ -29,9 +28,7 @@ export function ImperpreFooter() {
             <h4>Contacto</h4>
             <ul>
               <li>
-                <a href={getWhatsappUrl(footerWhatsappMessage)} target="_blank" rel="noopener noreferrer">
-                  WhatsApp {contactPhone}
-                </a>
+                <a href={`tel:${contactPhone.replace(/\s/g, "")}`}>Teléfono {contactPhone}</a>
               </li>
               <li>
                 <a href={`mailto:${contactEmail}`}>{contactEmail}</a>

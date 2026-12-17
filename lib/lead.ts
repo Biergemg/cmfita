@@ -41,6 +41,6 @@ export function leadSummary(lead: ImperpreLead, id: string, receivedAt: string):
     `Página: ${lead.page || "N/D"}`,
     `Campaña: ${utm}`,
     "",
-    "El contacto continúa por WhatsApp. Si el mensaje no llega, usa el teléfono de arriba para confirmar la visita.",
+    "Llama al teléfono de arriba para confirmar la fecha de la visita.",
   ].join("\n");
 }

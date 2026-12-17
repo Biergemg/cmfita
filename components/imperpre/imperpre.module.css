@@ -211,7 +211,7 @@
 .footer a:hover { color: #fff; text-decoration: underline; }
 .footerLegal { max-width: 1280px; margin: 34px auto 0; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 13px; color: #aeb3b7; }
 
-/* Barra fija de WhatsApp en móvil (zona del pulgar) */
+/* Barra fija en móvil que lleva al formulario (zona del pulgar) */
 .mobileBar { display: none; }
 
 @media (max-width: 980px) {

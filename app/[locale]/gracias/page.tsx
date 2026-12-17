@@ -22,11 +22,11 @@ export default function GraciasPage() {
           <p className="mb-2 text-xs uppercase tracking-[0.2em] text-industrial-500">Imperpre · Operado por FITA</p>
           <h1 className="mb-4 text-3xl font-bold text-steel-light md:text-4xl">Recibimos tu solicitud</h1>
           <p className="mb-6 text-base leading-relaxed text-industrial-300">
-            Se abrió WhatsApp con tu mensaje. Envíalo para que te propongamos días de visita. Si no se abrió, puedes escribirnos
-            desde aquí.
+            Te llamaremos al teléfono que dejaste para confirmar la fecha de la visita. Si prefieres, también puedes escribirnos
+            por WhatsApp.
           </p>
           <ol className="mb-8 ml-5 list-decimal space-y-2 text-sm leading-relaxed text-industrial-300">
-            <li>Te confirmamos por WhatsApp la fecha y la hora de la revisión.</li>
+            <li>Te llamamos para confirmar la fecha y la hora de la revisión.</li>
             <li>Visitamos el inmueble y revisamos la losa por arriba y por abajo.</li>
             <li>Te entregamos la Ficha de Hallazgos. Se queda en tu empresa, contrates o no.</li>
           </ol>
@@ -37,7 +37,7 @@ export default function GraciasPage() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Abrir WhatsApp
+              Escribir por WhatsApp
             </a>
             <Link className="px-5 py-3 text-industrial-300 underline" href="/es">
               Volver al inicio

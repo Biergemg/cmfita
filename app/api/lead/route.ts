@@ -6,13 +6,13 @@ import { hasLeadWebhook, sendLeadWebhook } from "@/lib/lead-webhook";
 import { fbcFrom, hasMetaCapi, readCookie, sendMetaEvents } from "@/lib/meta-capi";
 import { checkRateLimit } from "@/lib/rate-limit";
 
-// Registro de solicitudes de revisión de Imperpre. Se llama antes de abrir WhatsApp, para que ninguna solicitud dependa
-// solo de que la persona envíe el mensaje. Destinos, cada uno activo solo si su variable de entorno existe:
+// Registro de solicitudes de revisión de Imperpre. Se llama al enviar el formulario, antes de pasar a la página de gracias;
+// el equipo llama al teléfono de la solicitud para confirmar la visita. Destinos, cada uno activo solo si su variable de entorno existe:
 // - Registro en los logs del servidor (siempre).
 // - Correo con Resend: RESEND_API_KEY, CONTACT_FROM_EMAIL y LEAD_TO_EMAIL (o CONTACT_TO_EMAIL).
 // - Webhook para guardar en una hoja de cálculo (por ejemplo, un Apps Script): LEAD_WEBHOOK_URL.
 // - API de conversiones de Meta (evento Lead desde el servidor, solo con permiso de medición): META_CAPI_TOKEN.
-// Si ningún destino responde, la persona igual continúa a WhatsApp; la respuesta indica qué se guardó.
+// Si ningún destino responde, la persona igual pasa a la página de gracias; la respuesta indica qué se guardó.
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
@@ -112,7 +112,7 @@ export async function POST(request: Request) {
           tipo: lead.propertyType || "",
           ubicacion: lead.municipality || "",
           superficie: lead.size || "",
-          detalle: `Azotea: ${lead.roof || "N/D"} · Goteras: ${lead.active || "N/D"} · Sigue por WhatsApp`,
+          detalle: `Azotea: ${lead.roof || "N/D"} · Goteras: ${lead.active || "N/D"} · Confirmar por teléfono`,
           fueraDeAlcance: lead.outOfScope ? "sí" : "no",
           pagina: lead.page || "",
           utm,
