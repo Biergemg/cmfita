@@ -120,11 +120,15 @@ export const method = {
 // Prueba: fotos originales de varios proyectos. Sin nombres de clientes, por decisión de FITA.
 export const works = {
   title: "Obras de Imperpre",
-  intro: "Fotos originales de varios proyectos.",
+  intro: "Fotos originales de varios proyectos: antes, durante y terminado.",
   photos: [
     { src: "/imperpre/obra-resultado-atardecer.jpg", alt: "Azotea con membrana prefabricada instalada hasta los pretiles", tag: "Terminado: membrana hasta los pretiles" },
+    { src: "/imperpre/obra-antes-azotea-desgastada.jpg", alt: "Azotea con el impermeabilizante anterior desgastado y con parches", tag: "Antes: impermeabilizante viejo desgastado y con parches" },
     { src: "/imperpre/obra-progreso-skyline.jpg", alt: "Membrana prefabricada en instalación con rollos y tanque de gas sobre la azotea", tag: "En instalación: piso y pretiles" },
+    { src: "/imperpre/obra-terminado-granulado.jpg", alt: "Personal de Imperpre termofusionando membrana prefabricada con acabado granulado sobre la azotea", tag: "En instalación: membrana con acabado granulado" },
     { src: "/imperpre/obra-instalacion-altura.jpg", alt: "Instalación de membrana prefabricada en pretil a altura", tag: "Remates: la membrana sube por el pretil, donde suelen empezar las filtraciones" },
+    { src: "/imperpre/obra-antes-paneles-solares.jpg", alt: "Losa deteriorada debajo de una estructura de paneles solares antes del trabajo", tag: "Antes: losa deteriorada bajo los paneles solares" },
+    { src: "/imperpre/obra-terminado-paneles-solares.jpg", alt: "Membrana prefabricada instalada debajo de una estructura de paneles solares", tag: "Terminado: membrana bajo los paneles, alrededor de los soportes" },
     { src: "/imperpre/obra-resultado-panoramica-hero.jpg", alt: "Azotea con membrana prefabricada instalada y coladera libre", tag: "Coladera libre para que el agua salga" },
   ],
   operatedBy: {

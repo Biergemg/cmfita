@@ -264,6 +264,7 @@
   .worksGrid { grid-template-columns: 1fr 1fr; }
   .work:first-child { grid-column: 1 / -1; grid-row: auto; min-height: 300px; }
   .work { min-height: 180px; }
+  .work:last-child:nth-child(even) { grid-column: 1 / -1; }
   .operated { grid-template-columns: 1fr; }
   .label { grid-template-columns: 1fr; transform: none; }
   .fields { grid-template-columns: 1fr; }
