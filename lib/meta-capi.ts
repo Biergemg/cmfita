@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 
+import { fbcValue } from "@/lib/meta-click";
 import { imperpreMetaPixelId } from "@/lib/meta-pixel-id";
 
 // API de conversiones de Meta para Imperpre (conjunto de datos IMPERMEABILIZACIÓN).
@@ -47,10 +48,9 @@ export function normalizePhone(raw: string): string | undefined {
 }
 
 // Cookie _fbc: si no existe pero la visita llegó con fbclid (clic en un anuncio), se arma con el formato de Meta.
+// Si la cookie es de un clic anterior y llega uno nuevo, gana el nuevo.
 export function fbcFrom(cookieFbc: string | undefined, fbclid: string | undefined, now = Date.now()): string | undefined {
-  if (cookieFbc) return cookieFbc;
-  if (fbclid) return `fb.1.${now}.${fbclid}`;
-  return undefined;
+  return fbcValue(cookieFbc, fbclid, now);
 }
 
 export function readCookie(header: string | null, name: string): string | undefined {

@@ -5,6 +5,7 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 
 import { ANALYTICS_CONSENT_KEY } from "@/components/analytics/CookieConsent";
+import { captureFbclid, writeFbcCookie } from "@/lib/meta-click";
 
 type Fbq = (...args: unknown[]) => void;
 
@@ -21,6 +22,8 @@ export function MetaPixel({ pixelId }: { pixelId: string }) {
   const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
+    // Clic del anuncio (fbclid) de la URL de llegada; la cookie _fbc solo se escribe con permiso.
+    captureFbclid();
     const syncConsent = () => {
       let granted = false;
       try {
@@ -28,6 +31,7 @@ export function MetaPixel({ pixelId }: { pixelId: string }) {
       } catch {
         granted = false;
       }
+      if (granted) writeFbcCookie();
       getFbq()?.("consent", granted ? "grant" : "revoke");
       setEnabled(granted);
     };

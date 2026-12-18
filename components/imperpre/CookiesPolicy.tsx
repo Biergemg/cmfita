@@ -27,10 +27,10 @@ const rows = [
     when: "Solo después de que pulses «Aceptar». Si rechazas, no se cargan.",
   },
   {
-    name: "_fbp (Pixel de Meta)",
+    name: "_fbp y _fbc (Pixel de Meta)",
     kind: "Cookie del Pixel de Meta (Meta Platforms, Inc.)",
     purpose:
-      "Medir las visitas y las solicitudes de revisión que llegan desde nuestros anuncios en Facebook e Instagram, y mostrar esos anuncios a personas con más probabilidad de interés. Meta puede asociar la visita con una cuenta de Meta usando datos en formato cifrado.",
+      "Medir las visitas y las solicitudes de revisión que llegan desde nuestros anuncios en Facebook e Instagram, y mostrar esos anuncios a personas con más probabilidad de interés. Meta puede asociar la visita con una cuenta de Meta usando datos en formato cifrado. _fbc solo existe si llegaste desde un anuncio y guarda el identificador de ese clic.",
     when: "Solo después de que pulses «Aceptar». Si rechazas, no se carga.",
   },
 ];

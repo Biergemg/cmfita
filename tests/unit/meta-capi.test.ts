@@ -21,7 +21,10 @@ describe('datos para la API de conversiones', () => {
 
   it('arma fbc desde fbclid si no hay cookie', () => {
     expect(fbcFrom(undefined, 'ABC', 1000)).toBe('fb.1.1000.ABC');
-    expect(fbcFrom('fb.1.5.X', 'ABC')).toBe('fb.1.5.X');
+    expect(fbcFrom('fb.1.5.X', undefined)).toBe('fb.1.5.X');
+    expect(fbcFrom('fb.1.5.ABC', 'ABC', 1000)).toBe('fb.1.5.ABC');
+    expect(fbcFrom('fb.1.5.X', 'ABC', 1000)).toBe('fb.1.1000.ABC');
+    expect(fbcFrom(undefined, undefined)).toBeUndefined();
     expect(readCookie('a=1; _fbp=fb.1.2.3', '_fbp')).toBe('fb.1.2.3');
   });
 

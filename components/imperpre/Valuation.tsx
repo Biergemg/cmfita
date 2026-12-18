@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { missingAnswers, valuation } from "@/components/imperpre/content";
 import styles from "@/components/imperpre/imperpre.module.css";
 import { hasConsent, trackLead } from "@/lib/analytics";
+import { currentFbclid, writeFbcCookie } from "@/lib/meta-click";
 import { contactEmail, contactPhone } from "@/lib/site";
 
 // Solicitud de revisión en 5 datos: superficie, razón social, persona responsable, WhatsApp y correo.
@@ -40,6 +41,10 @@ export function Valuation() {
     new URLSearchParams(window.location.search).forEach((v, k) => {
       if (k.startsWith("utm_") || k === "fbclid") utm[k] = v.slice(0, 200);
     });
+    // Si la persona llegó por un anuncio y luego navegó, el clic sigue en memoria aunque ya no esté en la URL.
+    const fbclid = utm.fbclid ?? currentFbclid();
+    if (fbclid) utm.fbclid = fbclid;
+    if (hasConsent()) writeFbcCookie();
     const eventId = crypto.randomUUID();
     fetch("/api/lead", {
       method: "POST",
