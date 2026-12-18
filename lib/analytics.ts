@@ -34,6 +34,13 @@ export function trackWhatsappClick(location = "general"): void {
   trackEvent("contact_click", { channel: "whatsapp", location });
 }
 
+// Id del evento que comparten el Pixel y la API de conversiones para que Meta cuente un solo Lead.
+// randomUUID falta en navegadores viejos; sin respaldo, el envío del formulario se rompería y la solicitud se perdería.
+export function newEventId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 // Solicitud de revisión de Imperpre completada. Solo con consentimiento: GA4 "generate_lead" y, si el Pixel de Meta
 // está cargado, su evento estándar Lead. El Pixel no se carga aquí; requiere su ID y su propio consentimiento.
 export function trackLead(location = "general", eventId?: string): void {

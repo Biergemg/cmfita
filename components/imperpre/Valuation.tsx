@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 
 import { missingAnswers, valuation } from "@/components/imperpre/content";
 import styles from "@/components/imperpre/imperpre.module.css";
-import { hasConsent, trackLead } from "@/lib/analytics";
+import { hasConsent, newEventId, trackLead } from "@/lib/analytics";
 import { currentFbclid, writeFbcCookie } from "@/lib/meta-click";
 import { contactEmail, contactPhone } from "@/lib/site";
 
@@ -45,7 +45,8 @@ export function Valuation() {
     const fbclid = utm.fbclid ?? currentFbclid();
     if (fbclid) utm.fbclid = fbclid;
     if (hasConsent()) writeFbcCookie();
-    const eventId = crypto.randomUUID();
+    // El mismo id va al Pixel y a la API de conversiones para que Meta cuente un solo Lead.
+    const eventId = newEventId();
     fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
