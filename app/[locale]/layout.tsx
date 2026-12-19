@@ -11,6 +11,7 @@ import "../globals.css";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { CookieConsent } from "@/components/analytics/CookieConsent";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
+import { Analytics } from "@vercel/analytics/next";
 import { routing } from "@/i18n/routing";
 import {
   companyName,
@@ -268,6 +269,9 @@ export default async function RootLayout({ children, params }: Readonly<{ childr
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
         <Suspense fallback={null}><GoogleAnalytics /></Suspense>
         {imperpre ? <MetaPixel pixelId={imperpreMetaPixelId} /> : null}
+        {/* Vercel Web Analytics: cuenta visitas reales sin cookies, para comparar con lo que ve Meta. */}
+        <Analytics />
+        
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
           <CookieConsent locale={locale} ads={imperpre} />

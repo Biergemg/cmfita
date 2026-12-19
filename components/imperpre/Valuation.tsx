@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 
 import { missingAnswers, valuation } from "@/components/imperpre/content";
 import styles from "@/components/imperpre/imperpre.module.css";
-import { hasConsent, newEventId, trackLead } from "@/lib/analytics";
+import { newEventId, trackLead } from "@/lib/analytics";
 import { currentFbclid, writeFbcCookie } from "@/lib/meta-click";
 import { contactEmail, contactPhone } from "@/lib/site";
 
@@ -44,13 +44,13 @@ export function Valuation() {
     // Si la persona llegó por un anuncio y luego navegó, el clic sigue en memoria aunque ya no esté en la URL.
     const fbclid = utm.fbclid ?? currentFbclid();
     if (fbclid) utm.fbclid = fbclid;
-    if (hasConsent()) writeFbcCookie();
+    writeFbcCookie();
     // El mismo id va al Pixel y a la API de conversiones para que Meta cuente un solo Lead.
     const eventId = newEventId();
     fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...input, page: window.location.pathname, utm, eventId, consent: hasConsent() }),
+      body: JSON.stringify({ ...input, page: window.location.pathname, utm, eventId, consent: true }),
       keepalive: true,
     }).catch(() => undefined);
     trackLead("valoracion", eventId);

@@ -17,21 +17,21 @@ const rows = [
   {
     name: "fita-analytics-consent",
     kind: "Almacenamiento local del navegador (propio)",
-    purpose: "Recordar si aceptaste o rechazaste la medición. Es necesario para respetar tu decisión.",
-    when: "Siempre que eliges una opción en el aviso.",
+    purpose: "Activar la medición del sitio y recordar que ya viste el aviso de cookies (clave imperpre-cookie-notice-seen).",
+    when: "En cada visita.",
   },
   {
     name: "_ga y _ga_<ID> (Google Analytics 4)",
     kind: "Cookies de terceros (Google LLC)",
     purpose: "Medir visitas y clics en los botones de contacto de forma agregada, para mejorar el sitio.",
-    when: "Solo después de que pulses «Aceptar». Si rechazas, no se cargan.",
+    when: "En cada visita.",
   },
   {
     name: "_fbp y _fbc (Pixel de Meta)",
     kind: "Cookie del Pixel de Meta (Meta Platforms, Inc.)",
     purpose:
       "Medir las visitas y las solicitudes de revisión que llegan desde nuestros anuncios en Facebook e Instagram, y mostrar esos anuncios a personas con más probabilidad de interés. Meta puede asociar la visita con una cuenta de Meta usando datos en formato cifrado. _fbc solo existe si llegaste desde un anuncio y guarda el identificador de ese clic.",
-    when: "Solo después de que pulses «Aceptar». Si rechazas, no se carga.",
+    when: "En cada visita. Nuestro servidor también avisa a Meta de cada visita con los mismos datos técnicos.",
   },
 ];
 
@@ -44,7 +44,7 @@ export function ImperpreCookiesPolicy() {
           <div className="mb-10 border-b border-industrial-800 pb-8">
             <p className="mb-2 text-xs uppercase tracking-[0.2em] text-industrial-500">Legal</p>
             <h1 className="mb-3 text-3xl font-bold text-steel-light md:text-4xl">Política de cookies</h1>
-            <p className="text-sm text-industrial-500">Última actualización: 16 de diciembre de 2026</p>
+            <p className="text-sm text-industrial-500">Última actualización: 19 de diciembre de 2026</p>
           </div>
 
           <div className="space-y-10 text-sm leading-relaxed text-industrial-300">
@@ -84,19 +84,19 @@ export function ImperpreCookiesPolicy() {
                 condiciones y aviso de privacidad.
               </p>
               <p className="mt-3 text-industrial-400">
-                Si aceptaste la medición, al enviar el formulario nuestro servidor también avisa a Meta de la solicitud con
-                datos técnicos de la visita (dirección IP, navegador, página y los identificadores de las cookies de Meta), y
-                puede mandar un segundo aviso si la solicitud se convierte en proyecto. El detalle está en el aviso de
-                privacidad. Si rechazaste la medición, no se manda nada a Meta.
+                En cada visita y al enviar el formulario, nuestro servidor también avisa a Meta con datos técnicos de la
+                visita (dirección IP, navegador, página y los identificadores de las cookies de Meta), y puede mandar un
+                segundo aviso si la solicitud se convierte en proyecto. El detalle está en el aviso de privacidad. También
+                usamos Vercel Web Analytics, que cuenta visitas de forma agregada y no usa cookies.
               </p>
             </section>
 
             <section>
-              <h2 className="mb-4 text-base font-semibold text-amber-400">3. Cómo cambiar tu decisión</h2>
+              <h2 className="mb-4 text-base font-semibold text-amber-400">3. Cómo bloquear la medición u oponerte</h2>
               <p className="mb-3 text-industrial-400">
-                Puedes aceptar o rechazar la medición cuando quieras. Al rechazarla dejamos de enviar datos a Google Analytics y
-                a Meta;
-                las cookies que ya existan se pueden borrar desde la configuración de tu navegador.
+                Puedes bloquear o borrar estas cookies desde la configuración de tu navegador. También puedes oponerte al uso
+                de tus datos para medición y publicidad escribiendo al correo de la sección 4, como explica el aviso de
+                privacidad.
               </p>
               <p className="text-steel-light underline underline-offset-4">
                 <CookiePrefsButton />

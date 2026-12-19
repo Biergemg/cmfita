@@ -188,22 +188,23 @@ export default function PrivacidadPage() {
                 correo electrónico para dar seguimiento a su solicitud. Después puede continuar la conversación por WhatsApp.
               </p>
               <p className="mb-3 text-industrial-400">
-                El sitio guarda en su navegador su decisión sobre la medición. Solo si usted la acepta, se cargan
-                Google Analytics 4, que utiliza cookies para medir visitas y clics de contacto de forma agregada, y el
+                En cada visita el sitio carga Google Analytics 4, que utiliza cookies para medir visitas y clics de contacto de forma agregada, y el
                 Pixel de Meta (Meta Platforms, Inc.), que utiliza cookies para medir las visitas y solicitudes que llegan
                 desde nuestros anuncios en Facebook e Instagram y para mostrar esos anuncios a personas con más
                 probabilidad de interés. Meta puede asociar la visita con una cuenta de Meta usando datos en formato
-                cifrado. Si usted la rechaza, no se carga ninguno de los dos. Puede cambiar su decisión en cualquier
-                momento desde «Preferencias de cookies» en el pie de página.
+                cifrado. Nuestro servidor también avisa a Meta de cada visita mediante su API de conversiones, con los
+                datos técnicos que se describen abajo. Además, Vercel Web Analytics cuenta visitas de forma agregada, sin
+                cookies. Usted puede bloquear o borrar las cookies desde su navegador y oponerse a este uso de sus datos
+                como se explica en la sección 6.
               </p>
               <p className="mb-3 text-industrial-400">
-                Si aceptó la medición y envía el formulario de revisión, nuestro servidor también avisa a Meta de esa
+                Si envía el formulario de revisión, nuestro servidor también avisa a Meta de esa
                 solicitud mediante su API de conversiones, con datos técnicos de la visita: dirección IP, tipo de navegador,
                 página de origen y los identificadores de las cookies de Meta. No se envían su nombre, su empresa ni lo que
                 escribió en el formulario. Esos datos técnicos se guardan junto con su solicitud en nuestra hoja de cálculo.
                 Si después su solicitud resulta en un proyecto viable o contratado, podemos enviar a Meta un segundo aviso
                 con esos mismos datos y, si usted nos dio su teléfono, ese número en formato cifrado, para que Meta muestre
-                nuestros anuncios a empresas parecidas. Si rechazó la medición, no se envía nada de esto a Meta.
+                nuestros anuncios a empresas parecidas.
               </p>
               <p className="text-industrial-400">
                 El detalle de las tecnologías utilizadas está en la{" "}

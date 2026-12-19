@@ -1,74 +1,75 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Script from "next/script";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-import { ANALYTICS_CONSENT_KEY } from "@/components/analytics/CookieConsent";
-import { captureFbclid, writeFbcCookie } from "@/lib/meta-click";
+import { newEventId } from "@/lib/analytics";
+import { captureFbclid, currentFbclid, writeFbcCookie } from "@/lib/meta-click";
 
-type Fbq = (...args: unknown[]) => void;
+type Fbq = ((...args: unknown[]) => void) & {
+  callMethod?: (...args: unknown[]) => void;
+  queue?: unknown[];
+  push?: unknown;
+  loaded?: boolean;
+  version?: string;
+};
 
-function getFbq(): Fbq | undefined {
-  const fbq = (window as unknown as { fbq?: Fbq }).fbq;
-  return typeof fbq === "function" ? fbq : undefined;
+// Carga el Pixel con el mismo código de arranque de Meta (cola fbq + fbevents.js), una sola vez por página.
+function loadPixel(pixelId: string) {
+  const w = window as unknown as { fbq?: Fbq; _fbq?: Fbq };
+  if (w.fbq) return;
+  const n = function (...args: unknown[]) {
+    if (n.callMethod) n.callMethod(...args);
+    else n.queue!.push(args);
+  } as Fbq;
+  w.fbq = n;
+  if (!w._fbq) w._fbq = n;
+  n.push = n;
+  n.loaded = true;
+  n.version = "2.0";
+  n.queue = [];
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://connect.facebook.net/en_US/fbevents.js";
+  document.head.appendChild(script);
+  n("init", pixelId);
 }
 
-// Pixel de Meta de Imperpre. Solo se carga después de que el visitante acepta la medición en el aviso de cookies
-// (misma decisión que Google Analytics). Si la revoca, el Pixel deja de enviar datos en esta misma sesión.
+// Una visita: PageView del Pixel en el navegador y el mismo PageView desde el servidor, con el mismo event_id para que
+// Meta la cuente una vez. El aviso al servidor espera un momento para que el Pixel alcance a escribir la cookie _fbp.
+function trackPageView() {
+  const fbq = (window as unknown as { fbq?: Fbq }).fbq;
+  const eventId = newEventId();
+  fbq?.("track", "PageView", {}, { eventID: eventId });
+  const payload = JSON.stringify({ eventId, path: window.location.pathname, fbclid: currentFbclid() });
+  window.setTimeout(() => {
+    fetch("/api/meta/pageview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => undefined);
+  }, 1500);
+}
+
+// Pixel de Meta de Imperpre. Se carga en cada visita, sin esperar a que el visitante pulse un botón del aviso:
+// así Meta cuenta todas las visitas que llegan de los anuncios. El aviso de cookies solo informa.
 export function MetaPixel({ pixelId }: { pixelId: string }) {
   const pathname = usePathname();
-  const [enabled, setEnabled] = useState(false);
-  const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
-    // Clic del anuncio (fbclid) de la URL de llegada; la cookie _fbc solo se escribe con permiso.
+    if (!pixelId) return;
+    // Clic del anuncio (fbclid) de la URL de llegada, guardado también en la cookie _fbc.
     captureFbclid();
-    const syncConsent = () => {
-      let granted = false;
-      try {
-        granted = window.localStorage.getItem(ANALYTICS_CONSENT_KEY) === "granted";
-      } catch {
-        granted = false;
-      }
-      if (granted) writeFbcCookie();
-      getFbq()?.("consent", granted ? "grant" : "revoke");
-      setEnabled(granted);
-    };
+    writeFbcCookie();
+    loadPixel(pixelId);
+  }, [pixelId]);
 
-    syncConsent();
-    window.addEventListener("analytics-consent-change", syncConsent);
-    return () => window.removeEventListener("analytics-consent-change", syncConsent);
-  }, []);
-
-  // La primera vista la envía el script de arranque; las siguientes, cada cambio de ruta.
+  // Primera vista y cada cambio de ruta.
   useEffect(() => {
-    if (!enabled || !pathname) return;
-    if (lastPath.current === null) {
-      lastPath.current = pathname;
-      return;
-    }
-    if (lastPath.current === pathname) return;
-    lastPath.current = pathname;
-    getFbq()?.("track", "PageView");
-  }, [enabled, pathname]);
+    if (!pixelId || !pathname) return;
+    trackPageView();
+  }, [pixelId, pathname]);
 
-  if (!pixelId || !enabled) {
-    return null;
-  }
-
-  return (
-    <Script id="meta-pixel" strategy="afterInteractive">
-      {`
-        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
-        document,'script','https://connect.facebook.net/en_US/fbevents.js');
-        fbq('consent', 'grant');
-        fbq('init', '${pixelId}');
-        fbq('track', 'PageView');
-      `}
-    </Script>
-  );
+  return null;
 }

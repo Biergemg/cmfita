@@ -44,7 +44,7 @@ export function newEventId(): string {
 // Solicitud de revisión de Imperpre completada. Solo con consentimiento: GA4 "generate_lead" y, si el Pixel de Meta
 // está cargado, su evento estándar Lead. El Pixel no se carga aquí; requiere su ID y su propio consentimiento.
 export function trackLead(location = "general", eventId?: string): void {
-  if (!hasConsent()) return;
+  // El Lead del Pixel se manda siempre; Google Analytics sigue su propia bandera de medición.
   trackEvent("generate_lead", { location });
   const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
   if (typeof fbq === "function") fbq("track", "Lead", { content_name: location }, eventId ? { eventID: eventId } : undefined);
