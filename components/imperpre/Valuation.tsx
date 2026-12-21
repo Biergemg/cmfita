@@ -4,14 +4,15 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
-import { missingAnswers, valuation } from "@/components/imperpre/content";
+import { footerWhatsappMessage, missingAnswers, valuation } from "@/components/imperpre/content";
 import styles from "@/components/imperpre/imperpre.module.css";
 import { newEventId, trackLead } from "@/lib/analytics";
 import { currentFbclid, writeFbcCookie } from "@/lib/meta-click";
-import { contactEmail, contactPhone } from "@/lib/site";
+import { contactEmail, contactPhone, getWhatsappUrl } from "@/lib/site";
 
 // Solicitud de revisión en 5 datos: superficie, razón social, persona responsable, WhatsApp y correo.
-// Al enviar se registra la solicitud y se pasa a la página de gracias; el equipo confirma la visita por WhatsApp o llamada.
+// Al enviar se registra la solicitud, se abre el WhatsApp del negocio en otra pestaña con un mensaje corto y esta pestaña
+// pasa a la página de gracias; el equipo confirma la visita por WhatsApp o llamada.
 // Si falta un dato, se indica cuál y no se envía. Antes del formulario no hay WhatsApp.
 export function Valuation() {
   const [size, setSize] = useState<string>();
@@ -54,6 +55,8 @@ export function Valuation() {
       keepalive: true,
     }).catch(() => undefined);
     trackLead("valoracion", eventId);
+    // Dentro del mismo clic, para que el navegador no lo bloquee como ventana emergente. En el celular abre la app.
+    window.open(getWhatsappUrl(footerWhatsappMessage), "_blank", "noopener,noreferrer");
     window.setTimeout(() => router.push("/es/gracias"), 400);
   };
 

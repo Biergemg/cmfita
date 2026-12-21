@@ -8,6 +8,7 @@ import { captureFbclid, currentFbclid, writeFbcCookie } from "@/lib/meta-click";
 
 type Fbq = ((...args: unknown[]) => void) & {
   callMethod?: (...args: unknown[]) => void;
+  disablePushState?: boolean;
   queue?: unknown[];
   push?: unknown;
   loaded?: boolean;
@@ -28,6 +29,9 @@ function loadPixel(pixelId: string) {
   n.loaded = true;
   n.version = "2.0";
   n.queue = [];
+  // Sin esto, el Pixel manda por su cuenta otro PageView (sin event_id) en cada cambio de ruta de Next.js, además del
+  // nuestro. Esa copia no se puede juntar con la del servidor y Meta cuenta la visita dos veces.
+  n.disablePushState = true;
   const script = document.createElement("script");
   script.async = true;
   script.src = "https://connect.facebook.net/en_US/fbevents.js";
