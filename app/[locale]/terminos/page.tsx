@@ -7,7 +7,7 @@ import { ImperpreFooter } from "@/components/imperpre/Footer";
 export const metadata: Metadata = {
   title: "Términos y condiciones | Imperpre",
   description:
-    "Términos y condiciones de uso del sitio Imperpre y criterios generales para solicitudes, visitas técnicas, cotizaciones y servicios de impermeabilización para empresas e instituciones.",
+    "Términos y condiciones de uso del sitio Imperpre y criterios generales para solicitudes, visitas técnicas, cotizaciones y servicios de impermeabilización en Tampico, Ciudad Madero y Altamira.",
   alternates: { canonical: "/es/terminos" },
   openGraph: { type: "website", locale: "es_MX", siteName: "Imperpre", url: "/es/terminos", title: "Términos y condiciones | Imperpre" },
   robots: { index: true, follow: true },
@@ -34,8 +34,7 @@ export default function TerminosPage() {
             <p className="text-sm leading-relaxed text-industrial-300">
               Estos términos regulan el uso del sitio web de Imperpre y la solicitud de información,
               diagnóstico, visita técnica, cotización o propuesta relacionada con servicios de
-              impermeabilización para empresas e instituciones con inmuebles industriales, comerciales o
-              institucionales dentro de la zona de atención de Construcción y Mantenimientos FITA S.A. de
+              impermeabilización para negocios, instituciones y casas de 100 a 300 m² dentro de la zona de atención de Construcción y Mantenimientos FITA S.A. de
               C.V. (RFC CMF140509C49), con domicilio en Paseo de los Mexicas 126-D, Col. 16 de Septiembre,
               C.P. 89512, Ciudad Madero, Tamaulipas, responsable del servicio especializado Imperpre.
               Imperpre es un servicio de FITA, no una sociedad independiente.
@@ -55,8 +54,8 @@ export default function TerminosPage() {
               </h2>
               <p className="mb-3 text-industrial-400">
                 Imperpre es un servicio especializado de Construcción y Mantenimientos FITA S.A. de C.V.,
-                enfocado en impermeabilización con membrana prefabricada termofusionada para empresas e
-                instituciones con azotea de losa de concreto en Tampico, Ciudad Madero, Altamira o cerca de la región.
+                enfocado en revisión e impermeabilización de azoteas de losa de concreto y techos de lámina para
+                negocios, instituciones y casas de 100 a 300 m² en Tampico, Ciudad Madero, Altamira o cerca de la región.
               </p>
               <p className="mb-3">El servicio puede incluir, según diagnóstico y propuesta formal:</p>
               <ul className="ml-4 space-y-1.5 text-industrial-400">

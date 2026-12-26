@@ -13,14 +13,14 @@ export const whatsappPrefillMessage =
   "Hola, estoy interesado en una visita técnica gratuita para mi plantel.";
 export const siteTagline = "Empresa especializada en fabricación, instalación y construcción de infraestructura industrial e institucional.";
 export const imperpreTagline =
-  "Revisión y definición de solución para losas de concreto con filtraciones, desgaste o deterioro por humedad y exposición climática.";
+  "Revisión y definición de solución para azoteas de losa de concreto y techos de lámina con filtraciones, desgaste o deterioro por humedad y exposición climática.";
 export const imperpreSeo = {
   title: "Revisión técnica de azotea sin costo | Imperpre",
   description:
-    "Revisión sin costo de la azotea de losa de concreto de naves, bodegas, oficinas y edificios en Tampico, Ciudad Madero y Altamira. Recibes una Ficha de Hallazgos con fotos por zona, contrates o no.",
-  serviceName: "Revisión técnica de azotea sin costo para empresas",
+    "Revisión sin costo de azoteas de losa de concreto y techos de lámina de naves, bodegas, oficinas, edificios y casas de 100 a 300 m² en Tampico, Ciudad Madero y Altamira. Recibes una Ficha de Hallazgos con fotos por zona, contrates o no.",
+  serviceName: "Revisión técnica de azotea sin costo",
   serviceDescription:
-    "Revisión presencial de azoteas de losa de concreto de empresas e instituciones, con Ficha de Hallazgos por zona y propuesta escrita de membrana prefabricada termofusionada cuando procede.",
+    "Revisión presencial de azoteas de losa de concreto y techos de lámina de negocios, instituciones y casas de 100 a 300 m², con Ficha de Hallazgos por zona y propuesta escrita cuando procede.",
   areas: ["Tampico", "Ciudad Madero", "Altamira"] as const,
 };
 
