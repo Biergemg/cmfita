@@ -15,7 +15,7 @@ export const siteTagline = "Empresa especializada en fabricación, instalación 
 export const imperpreTagline =
   "Revisión y definición de solución para losas de concreto con filtraciones, desgaste o deterioro por humedad y exposición climática.";
 export const imperpreSeo = {
-  title: "Revisión técnica de azotea para empresas | Imperpre",
+  title: "Revisión técnica de azotea sin costo | Imperpre",
   description:
     "Revisión sin costo de la azotea de losa de concreto de naves, bodegas, oficinas y edificios en Tampico, Ciudad Madero y Altamira. Recibes una Ficha de Hallazgos con fotos por zona, contrates o no.",
   serviceName: "Revisión técnica de azotea sin costo para empresas",

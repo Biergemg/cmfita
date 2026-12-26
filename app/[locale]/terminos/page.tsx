@@ -201,7 +201,6 @@ export default function TerminosPage() {
                   "Corrección de daños estructurales de losa, trabes, columnas o cimentación.",
                   "Instalaciones eléctricas, hidráulicas, sanitarias, pluviales o mecánicas no relacionadas directamente con el alcance aprobado.",
                   "Reparación o sustitución de equipos de aire acondicionado, tinacos, domos, antenas, tuberías, bases o instalaciones de terceros.",
-                  "Trabajos en techos de lámina, salvo aceptación específica por escrito.",
                   "Reparaciones en zonas no contratadas.",
                   "Daños derivados de perforaciones, modificaciones o trabajos realizados por terceros después de la entrega.",
                   "Daños derivados de falta de mantenimiento, bajantes obstruidas, basura acumulada, uso inadecuado o eventos extraordinarios.",
