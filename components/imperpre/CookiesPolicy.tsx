@@ -5,7 +5,7 @@ import { ImperpreNavbar } from "@/components/imperpre/Navbar";
 import { CookiePrefsButton } from "@/components/imperpre/CookiePrefsButton";
 
 // Política de cookies de Imperpre: describe solo lo que el sitio usa realmente (consentimiento en almacenamiento local
-// y, tras aceptar, Google Analytics 4 y el Pixel de Meta). No hay otras etiquetas de seguimiento instaladas.
+// Google Analytics 4 y el Pixel de Meta, que corren en cada visita). No hay otras etiquetas de seguimiento instaladas.
 export const imperpreCookiesMeta = {
   title: "Política de cookies | Imperpre",
   description:
@@ -44,7 +44,7 @@ export function ImperpreCookiesPolicy() {
           <div className="mb-10 border-b border-industrial-800 pb-8">
             <p className="mb-2 text-xs uppercase tracking-[0.2em] text-industrial-500">Legal</p>
             <h1 className="mb-3 text-3xl font-bold text-steel-light md:text-4xl">Política de cookies</h1>
-            <p className="text-sm text-industrial-500">Última actualización: 19 de diciembre de 2026</p>
+            <p className="text-sm text-industrial-500">Última actualización: 30 de diciembre de 2026</p>
           </div>
 
           <div className="space-y-10 text-sm leading-relaxed text-industrial-300">
@@ -85,8 +85,9 @@ export function ImperpreCookiesPolicy() {
               </p>
               <p className="mt-3 text-industrial-400">
                 En cada visita y al enviar el formulario, nuestro servidor también avisa a Meta con datos técnicos de la
-                visita (dirección IP, navegador, página y los identificadores de las cookies de Meta), y puede mandar un
-                segundo aviso si la solicitud se convierte en proyecto. El detalle está en el aviso de privacidad. También
+                visita (dirección IP, navegador, página y los identificadores de Meta) y, al enviar el formulario, con el
+                teléfono y el correo en formato cifrado. Si la solicitud avanza a visita o contratación, puede mandar avisos
+                de esos avances. El detalle está en el aviso de privacidad. También
                 usamos Vercel Web Analytics, que cuenta visitas de forma agregada y no usa cookies.
               </p>
             </section>

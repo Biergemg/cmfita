@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { canSendToMeta, PRODUCTION_HOST, requestHost } from "@/lib/environment";
+import { cleanFbclid } from "@/lib/meta-click";
 import { fbcFrom, hasMetaCapi, readCookie, sendMetaEvents } from "@/lib/meta-capi";
 
 // Visita a la landing de Imperpre mandada a Meta desde el servidor (API de conversiones), además del PageView del Pixel.
@@ -8,13 +10,12 @@ import { fbcFrom, hasMetaCapi, readCookie, sendMetaEvents } from "@/lib/meta-cap
 // Pixel, para que Meta la cuente una sola vez. Solo se manda desde el dominio publicado (no desde vistas previas) y
 // no se manda para robots evidentes.
 
-const PRODUCTION_HOST = "imperpre.cmfita.com";
 const BOT_UA = /bot|crawl|spider|slurp|facebookexternalhit|facebot|headless|lighthouse|preview|python|curl|wget/i;
 
 const schema = z.object({
   eventId: z.string().min(8).max(80),
   path: z.string().max(300).optional(),
-  fbclid: z.string().max(200).optional(),
+  fbclid: z.string().optional(),
 });
 
 function getIp(request: Request): string {
@@ -24,9 +25,9 @@ function getIp(request: Request): string {
 }
 
 export async function POST(request: Request) {
-  const host = (request.headers.get("x-forwarded-host") || request.headers.get("host") || "").split(":")[0];
+  const host = requestHost(request);
   const ua = request.headers.get("user-agent")?.slice(0, 400) || "";
-  if (host !== PRODUCTION_HOST || !ua || BOT_UA.test(ua) || !hasMetaCapi()) {
+  if (!canSendToMeta(host) || !ua || BOT_UA.test(ua) || !hasMetaCapi()) {
     return NextResponse.json({ ok: true, sent: false });
   }
 
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
           ip: getIp(request),
           userAgent: ua,
           fbp: readCookie(cookies, "_fbp"),
-          fbc: fbcFrom(readCookie(cookies, "_fbc"), fbclid),
+          fbc: fbcFrom(readCookie(cookies, "_fbc"), cleanFbclid(fbclid)),
         },
       },
     ]);

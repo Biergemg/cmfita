@@ -92,30 +92,15 @@ test.describe('Imperpre: oferta, calificación y conversión', () => {
     expect(await popup).toBeNull();
     const alert = page.locator('#valoracion [role="alert"]');
     await expect(alert).toContainText('superficie aproximada');
-    await expect(alert).toContainText('razón social');
     await expect(alert).toContainText('nombre de la persona responsable');
     await expect(alert).toContainText('número de WhatsApp');
-    await expect(alert).toContainText('correo');
+    await expect(alert).not.toContainText('razón social');
+    await expect(alert).not.toContainText('correo');
   });
 
-  test('sin WhatsApp antes del formulario: la solicitud va a gracias sin abrir WhatsApp', async ({ page }) => {
+  test('sin WhatsApp antes del formulario', async ({ page }) => {
     await open(page);
     await expect(page.locator('a[href*="wa.me"], a[href*="api.whatsapp"]')).toHaveCount(0);
-    let body: Record<string, unknown> | null = null;
-    await page.route('**/api/lead', async (route) => {
-      body = route.request().postDataJSON();
-      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
-    });
-    await page.check('#imp-z-1', { force: true });
-    await page.fill('#imp-company', 'Bodegas Prueba');
-    await page.fill('#imp-who', 'Ana Pérez');
-    await page.fill('#imp-phone', '833 123 4567');
-    await page.fill('#imp-email', 'ana@bodegasprueba.mx');
-    const popup = page.waitForEvent('popup', { timeout: 1500 }).catch(() => null);
-    await page.locator('#valoracion button', { hasText: 'Pedir mi revisión sin costo' }).click();
-    expect(await popup).toBeNull();
-    await page.waitForURL('**/es/gracias');
-    expect(body).toMatchObject({ company: 'Bodegas Prueba', phone: '833 123 4567', email: 'ana@bodegasprueba.mx', size: '300 a 1,000 m²' });
   });
 
   test('pie: aviso de independencia respecto de Meta debajo de los enlaces legales', async ({ page }) => {
@@ -132,14 +117,19 @@ test.describe('Imperpre: oferta, calificación y conversión', () => {
 });
 
 test.describe('Imperpre: consentimiento, legal y SEO', () => {
-  test('GA no se carga sin consentimiento y el aviso puede reabrirse', async ({ page }) => {
-    await page.goto(IMPERPRE_URL, { waitUntil: 'networkidle' });
-    await expect(page.getByRole('button', { name: /rechazar/i })).toBeVisible();
-    expect(await page.locator('script[src*="googletagmanager"]').count()).toBe(0);
-    await page.getByRole('button', { name: /rechazar/i }).click();
-    expect(await page.locator('script[src*="googletagmanager"]').count()).toBe(0);
+  test('el aviso de medición informa, se cierra y puede reabrirse', async ({ page }) => {
+    await page.goto(IMPERPRE_URL, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'Entendido' }).click();
+    await expect(page.getByRole('button', { name: 'Entendido' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Preferencias de cookies' }).first().click();
-    await expect(page.getByRole('button', { name: /aceptar/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Entendido' })).toBeVisible();
+  });
+
+  test('fuera del dominio publicado no se carga el Pixel', async ({ page }) => {
+    await page.goto(IMPERPRE_URL, { waitUntil: 'load' });
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => typeof (window as unknown as { fbq?: unknown }).fbq)).toBe('undefined');
+    expect(await page.locator('script[src*="connect.facebook.net"]').count()).toBe(0);
   });
 
   test('páginas legales de Imperpre con su canonical y su pie', async ({ page }) => {

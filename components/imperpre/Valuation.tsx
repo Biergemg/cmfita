@@ -2,18 +2,53 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { footerWhatsappMessage, missingAnswers, valuation } from "@/components/imperpre/content";
+import {
+  fallbackWhatsappMessage,
+  isFolio,
+  missingAnswers,
+  valuation,
+  whatsappMessage,
+} from "@/components/imperpre/content";
 import styles from "@/components/imperpre/imperpre.module.css";
 import { newEventId, trackLead } from "@/lib/analytics";
-import { currentFbclid, writeFbcCookie } from "@/lib/meta-click";
+import { trackFunnel } from "@/lib/funnel";
+import { captureFbclid, currentFbclid, writeFbcCookie } from "@/lib/meta-click";
 import { contactEmail, contactPhone, getWhatsappUrl } from "@/lib/site";
+import { submitLead } from "@/lib/submit-lead";
 
-// Solicitud de revisión en 5 datos: superficie, razón social, persona responsable, WhatsApp y correo.
-// Al enviar se registra la solicitud, se abre el WhatsApp del negocio en otra pestaña con un mensaje corto y esta pestaña
-// pasa a la página de gracias; el equipo confirma la visita por WhatsApp o llamada.
+// Solicitud de revisión: superficie, persona y WhatsApp; empresa y correo opcionales.
+// Solo cuando el servidor confirma que quedó guardada se cuenta la conversión, se abre WhatsApp con el folio y se pasa a
+// la página de gracias. Si falla, se reintenta y se ofrece mandar los datos por WhatsApp.
 // Si falta un dato, se indica cuál y no se envía. Antes del formulario no hay WhatsApp.
+const DRAFT_KEY = "imperpre-solicitud";
+type Draft = {
+  size: (typeof valuation.sizes)[number] | undefined;
+  company: string;
+  who: string;
+  phone: string;
+  email: string;
+  attempt: { key: string; eventId: string } | null;
+};
+
+function readDraft(): Draft | null {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) ?? "null") as Draft | null;
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(draft: Draft | null): void {
+  try {
+    if (draft) window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    else window.sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // Sin almacenamiento el formulario funciona igual.
+  }
+}
+
 export function Valuation() {
   const [size, setSize] = useState<string>();
   const [company, setCompany] = useState("");
@@ -22,47 +57,107 @@ export function Valuation() {
   const [email, setEmail] = useState("");
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState<keyof typeof valuation.errors>();
   const errRef = useRef<HTMLDivElement>(null);
+  const sendingRef = useRef(false);
+  // Mismo id mientras los datos no cambien: reintentar no crea otra solicitud.
+  const attempt = useRef<{ key: string; eventId: string } | null>(null);
+  const started = useRef(false);
   const router = useRouter();
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Borrador de esta pestaña: si se recarga a medio fallo, no se pierden los datos ni cambia el id del envío.
+  useEffect(() => {
+    const saved = readDraft();
+    if (!saved) return;
+    const frame = requestAnimationFrame(() => {
+      setSize(saved.size);
+      setCompany(saved.company);
+      setWho(saved.who);
+      setPhone(saved.phone);
+      setEmail(saved.email);
+      attempt.current = saved.attempt;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  // Embudo: cuántos llegan a ver el formulario.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        trackFunnel("form_view");
+        observer.disconnect();
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const input = { size, company: company.trim(), who: who.trim(), phone: phone.trim(), email: email.trim() };
   const missing = missingAnswers(input);
   const isMissing = (id: string) => (tried && missing.some((m) => m.id === id) ? true : undefined);
 
-  const onSend = () => {
-    if (sending) return;
+  useEffect(() => {
+    if (size || company || who || phone || email) writeDraft({ size, company, who, phone, email, attempt: attempt.current });
+  }, [size, company, who, phone, email]);
+
+  const onStart = () => {
+    if (started.current) return;
+    started.current = true;
+    trackFunnel("form_start");
+  };
+
+  const onSend = async () => {
+    if (sendingRef.current) return;
     if (missing.length) {
       setTried(true);
+      trackFunnel("form_invalid", missing.map((m) => m.id).join(","));
       requestAnimationFrame(() => errRef.current?.focus());
       return;
     }
+    sendingRef.current = true;
     setSending(true);
-    // keepalive completa el registro aunque la página cambie a la de gracias.
+    setFailure(undefined);
+    trackFunnel("form_submit");
     const utm: Record<string, string> = {};
     new URLSearchParams(window.location.search).forEach((v, k) => {
-      if (k.startsWith("utm_") || k === "fbclid") utm[k] = v.slice(0, 200);
+      if (k.startsWith("utm_")) utm[k] = v.slice(0, 200);
     });
     // Si la persona llegó por un anuncio y luego navegó, el clic sigue en memoria aunque ya no esté en la URL.
-    const fbclid = utm.fbclid ?? currentFbclid();
+    const fbclid = captureFbclid() ?? currentFbclid();
     if (fbclid) utm.fbclid = fbclid;
     writeFbcCookie();
+    const key = JSON.stringify(input);
+    if (attempt.current?.key !== key) attempt.current = { key, eventId: newEventId() };
     // El mismo id va al Pixel y a la API de conversiones para que Meta cuente un solo Lead.
-    const eventId = newEventId();
-    fetch("/api/lead", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...input, page: window.location.pathname, utm, eventId, consent: true }),
-      keepalive: true,
-    }).catch(() => undefined);
+    const { eventId } = attempt.current;
+    writeDraft({ size, company, who, phone, email, attempt: attempt.current });
+
+    const result = await submitLead({ ...input, page: window.location.pathname, utm, eventId, consent: true });
+    if (!result.ok) {
+      sendingRef.current = false;
+      setSending(false);
+      setFailure(result.reason);
+      trackFunnel("lead_save_failed", result.reason);
+      requestAnimationFrame(() => errRef.current?.focus());
+      return;
+    }
+    writeDraft(null);
+    // Solo se cuenta la conversión cuando la solicitud quedó guardada.
     trackLead("valoracion", eventId);
-    // Dentro del mismo clic, para que el navegador no lo bloquee como ventana emergente. En el celular abre la app.
-    window.open(getWhatsappUrl(footerWhatsappMessage), "_blank", "noopener,noreferrer");
-    window.setTimeout(() => router.push("/es/gracias"), 400);
+    trackFunnel("lead_saved");
+    // Si el navegador bloquea la pestaña, la página de gracias tiene el mismo botón.
+    window.open(getWhatsappUrl(whatsappMessage(result.folio)), "_blank", "noopener,noreferrer");
+    router.push(isFolio(result.folio) ? `/es/gracias?folio=${result.folio}` : "/es/gracias");
   };
 
   return (
-    <section id="valoracion" className={`${styles.valuation} ${styles.granule}`} aria-labelledby="imp-valoracion">
-      <form className={styles.label} onSubmit={(e) => e.preventDefault()} noValidate>
+    <section ref={sectionRef} id="valoracion" className={`${styles.valuation} ${styles.granule}`} aria-labelledby="imp-valoracion">
+      <form className={styles.label} onSubmit={(e) => e.preventDefault()} onFocus={onStart} noValidate>
         <div>
           <div className={styles.lhead}>
             <Image src="/imperpre/fita-emblema-negro-sobre-blanco.png" alt="" width={96} height={96} />
@@ -100,7 +195,6 @@ export function Valuation() {
                 onChange={(e) => setCompany(e.target.value)}
                 autoComplete="organization"
                 placeholder={valuation.companyPlaceholder}
-                required
                 aria-invalid={isMissing("imp-company")}
               />
             </div>
@@ -140,7 +234,6 @@ export function Valuation() {
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
                 placeholder={valuation.emailPlaceholder}
-                required
                 aria-invalid={isMissing("imp-email")}
               />
             </div>
@@ -165,8 +258,16 @@ export function Valuation() {
               </ul>
             </div>
           )}
+          {failure && (
+            <div className={styles.formError} role="alert" tabIndex={-1} ref={errRef}>
+              <p>{valuation.errors[failure]}</p>
+              <a href={getWhatsappUrl(fallbackWhatsappMessage(input))} target="_blank" rel="noopener noreferrer">
+                {valuation.fallback}
+              </a>
+            </div>
+          )}
           <button type="button" className={styles.btn} onClick={onSend} disabled={sending}>
-            {valuation.cta}
+            {sending ? valuation.sending : failure ? valuation.retry : valuation.cta}
           </button>
           <small className={styles.fine}>{valuation.fine}</small>
           <p className={styles.direct}>

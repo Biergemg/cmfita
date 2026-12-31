@@ -1,18 +1,19 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
-import { imperpreLeadSchema, leadSummary } from "@/lib/lead";
+import { canSendToMeta, isPreview, requestHost } from "@/lib/environment";
+import { folioFor, leadId } from "@/lib/folio";
+import { imperpreLeadSchema, leadSummary, type ImperpreLead } from "@/lib/lead";
 import { hasLeadWebhook, sendLeadWebhook } from "@/lib/lead-webhook";
-import { fbcFrom, hasMetaCapi, readCookie, sendMetaEvents } from "@/lib/meta-capi";
+import { fbcFrom, hasMetaCapi, readCookie, sendMetaEvents, type MetaEvent } from "@/lib/meta-capi";
 import { checkRateLimit } from "@/lib/rate-limit";
 
-// Registro de solicitudes de revisión de Imperpre. Se llama al enviar el formulario, antes de pasar a la página de gracias;
-// el equipo confirma la visita por WhatsApp o llamada al número de la solicitud. Destinos, cada uno activo solo si su variable de entorno existe:
-// - Registro en los logs del servidor (siempre).
-// - Correo con Resend: RESEND_API_KEY, CONTACT_FROM_EMAIL y LEAD_TO_EMAIL (o CONTACT_TO_EMAIL).
-// - Webhook para guardar en una hoja de cálculo (por ejemplo, un Apps Script): LEAD_WEBHOOK_URL.
-// - API de conversiones de Meta (evento Lead desde el servidor, solo con permiso de medición): META_CAPI_TOKEN.
-// Si ningún destino responde, la persona igual pasa a la página de gracias; la respuesta indica qué se guardó.
+// Registro de solicitudes de revisión de Imperpre. Solo responde ok:true si la solicitud quedó guardada:
+// en la hoja (LEAD_WEBHOOK_URL) o, si la hoja falla o no existe, en el correo de respaldo (Resend, opcional).
+// Si no quedó en ningún lado responde error y el formulario reintenta y ofrece WhatsApp.
+// El evento Lead a Meta se manda después de guardar, solo desde el dominio publicado y con permiso de medición.
+
+export const maxDuration = 60;
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
@@ -22,8 +23,51 @@ function getIp(request: Request): string {
   return request.headers.get("x-real-ip") ?? "unknown";
 }
 
+// Bloquea envíos desde páginas de otros dominios. No sustituye al límite por IP: un script puede omitir Origin.
+function foreignOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin || origin === "null") return false;
+  try {
+    return new URL(origin).hostname.toLowerCase() !== requestHost(request);
+  } catch {
+    return true;
+  }
+}
+
+async function emailBackup(lead: ImperpreLead, id: string, receivedAt: string, note: string): Promise<boolean> {
+  const to = process.env.LEAD_TO_EMAIL || process.env.CONTACT_TO_EMAIL;
+  const from = process.env.CONTACT_FROM_EMAIL;
+  if (!resend || !to || !from) return false;
+  try {
+    const r = await resend.emails.send({
+      from,
+      to: [to],
+      subject: `${note}Imperpre · solicitud de revisión · ${lead.company || lead.who}`,
+      text: `Folio ${folioFor(id)}\n${leadSummary(lead, id, receivedAt)}`,
+    });
+    return !r.error;
+  } catch {
+    return false;
+  }
+}
+
+async function sendLeadToMeta(event: MetaEvent): Promise<boolean> {
+  // Repetir es seguro: Meta descarta el segundo por su event_id.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      await sendMetaEvents([event]);
+      return true;
+    } catch (err) {
+      console.error("[imperpre-lead] CAPI falló", event.user.externalId, attempt, String(err));
+    }
+  }
+  return false;
+}
+
 export async function POST(request: Request) {
-  const rateLimit = checkRateLimit(`lead:${getIp(request)}`);
+  if (foreignOrigin(request)) return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
+  // Cada clic puede hacer hasta 3 intentos y los celulares comparten IP: el límite deja margen para recuperarse.
+  const rateLimit = checkRateLimit(`lead:${getIp(request)}`, 20);
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { ok: false, error: "too_many_requests" },
@@ -45,34 +89,18 @@ export async function POST(request: Request) {
   const lead = parsed.data;
   if (lead.website) return NextResponse.json({ ok: true, saved: [] });
 
-  const id = crypto.randomUUID().slice(0, 8);
+  const id = leadId(lead.eventId);
+  const folio = folioFor(id);
   const receivedAt = new Date().toISOString();
-  const saved: string[] = ["log"];
-  console.info("[imperpre-lead]", JSON.stringify({ id, receivedAt, ...lead }));
+  const host = requestHost(request);
+  // Sin datos personales en los registros del servidor.
+  console.info("[imperpre-lead]", JSON.stringify({ id, receivedAt, size: lead.size, anuncio: lead.utm?.utm_content }));
 
-  const to = process.env.LEAD_TO_EMAIL || process.env.CONTACT_TO_EMAIL;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  const tasks: Array<Promise<void>> = [];
-
-  // Con el receptor de la hoja configurado, él manda el aviso a Gmail; Resend queda solo como respaldo sin hoja.
-  if (resend && to && from && !hasLeadWebhook()) {
-    tasks.push(
-      resend.emails
-        .send({ from, to: [to], subject: `Imperpre · solicitud de revisión · ${lead.company}`, text: leadSummary(lead, id, receivedAt) })
-        .then((r) => {
-          if (r.error) throw new Error(r.error.message);
-          saved.push("email");
-        }),
-    );
-  }
-
-  // Datos para la API de conversiones de Meta, solo si el visitante aceptó la medición. Se guardan en la hoja para poder
-  // avisar a Meta después, cuando la solicitud se marque como calificada.
-  let metaData = "";
-  if (lead.consent) {
+  // Datos para la API de conversiones: solo con permiso de medición y en el dominio publicado.
+  let meta: { e?: string; fbp?: string; fbc?: string; ip: string; ua?: string; url: string } | null = null;
+  if (lead.consent && canSendToMeta(host)) {
     const cookies = request.headers.get("cookie");
-    const host = request.headers.get("host") || "imperpre.cmfita.com";
-    const meta = {
+    meta = {
       e: lead.eventId,
       fbp: readCookie(cookies, "_fbp"),
       fbc: fbcFrom(readCookie(cookies, "_fbc"), lead.utm?.fbclid),
@@ -80,34 +108,21 @@ export async function POST(request: Request) {
       ua: request.headers.get("user-agent")?.slice(0, 400) || undefined,
       url: `https://${host}${lead.page || "/es"}`,
     };
-    metaData = JSON.stringify(meta);
-    if (hasMetaCapi()) {
-      tasks.push(
-        sendMetaEvents([
-          {
-            eventName: "Lead",
-            eventId: lead.eventId,
-            sourceUrl: meta.url,
-            user: { ip: meta.ip, userAgent: meta.ua, fbp: meta.fbp, fbc: meta.fbc, phone: lead.phone || undefined, email: lead.email || undefined, externalId: id },
-            customData: { content_name: "valoracion" },
-          },
-        ]).then(() => {
-          saved.push("meta");
-        }),
-      );
-    }
   }
 
+  const saved: string[] = [];
+  let duplicate = false;
   if (hasLeadWebhook()) {
+    const site = isPreview() ? "PRUEBA Imperpre" : "Imperpre";
     const utm = lead.utm ? Object.entries(lead.utm).map(([k, v]) => `${k}=${v}`).join(" ") : "";
-    tasks.push(
-      sendLeadWebhook({
-        site: "Imperpre",
-        subject: `Imperpre · solicitud de revisión · ${lead.company}`,
-        text: leadSummary(lead, id, receivedAt),
+    try {
+      const result = await sendLeadWebhook({
+        site,
+        subject: `${site} · solicitud de revisión · ${lead.company || lead.who}`,
+        text: `Folio ${folio}\n${leadSummary(lead, id, receivedAt)}`,
         replyTo: lead.email || undefined,
         fields: {
-          empresa: lead.company,
+          empresa: lead.company || "",
           contacto: lead.who,
           correo: lead.email || "",
           telefono: lead.phone || "",
@@ -121,16 +136,33 @@ export async function POST(request: Request) {
           pagina: lead.page || "",
           utm,
           id,
-          datosMeta: metaData,
+          datosMeta: meta ? JSON.stringify(meta) : "",
         },
-      }).then(() => {
-        saved.push("sheet", "gmail");
-      }),
-    );
+      });
+      duplicate = result.duplicate;
+      saved.push("sheet");
+    } catch (err) {
+      console.error("[ALERTA][imperpre-lead] no se guardó en la hoja", id, String(err));
+    }
+  }
+  if (!saved.length && (await emailBackup(lead, id, receivedAt, hasLeadWebhook() ? "[NO QUEDÓ EN LA HOJA] " : ""))) {
+    saved.push("email");
+  }
+  if (!saved.length) {
+    console.error("[ALERTA][imperpre-lead] solicitud NO guardada", id);
+    return NextResponse.json({ ok: false, error: "storage_unavailable" }, { status: 503 });
   }
 
-  const results = await Promise.allSettled(tasks);
-  for (const r of results) if (r.status === "rejected") console.error("[imperpre-lead] destino falló", id, String(r.reason));
+  if (meta && hasMetaCapi()) {
+    const sent = await sendLeadToMeta({
+      eventName: "Lead",
+      eventId: lead.eventId,
+      sourceUrl: meta.url,
+      user: { ip: meta.ip, userAgent: meta.ua, fbp: meta.fbp, fbc: meta.fbc, phone: lead.phone || undefined, email: lead.email || undefined, externalId: id },
+      customData: { content_name: "valoracion" },
+    });
+    if (sent) saved.push("meta");
+  }
 
-  return NextResponse.json({ ok: true, id, saved });
+  return NextResponse.json({ ok: true, id, folio, saved, duplicate });
 }

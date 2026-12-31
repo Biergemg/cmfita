@@ -82,7 +82,7 @@ describe('receptor de la hoja (LEAD_WEBHOOK_URL)', () => {
     const { POST } = await import('@/app/api/lead/route');
     const response = await POST(post('http://localhost/api/lead', imperpreLead, '10.1.0.3'));
     expect(response.status).toBe(200);
-    expect((await response.json()).saved).toEqual(['log', 'sheet', 'gmail']);
+    expect((await response.json()).saved).toEqual(['sheet']);
     const payload = JSON.parse(fetchMock.mock.calls[0]![1].body);
     expect(payload.site).toBe('Imperpre');
     expect(payload.fields.ubicacion).toBe('Tampico');

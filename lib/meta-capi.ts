@@ -57,7 +57,15 @@ export function readCookie(header: string | null, name: string): string | undefi
   if (!header) return undefined;
   for (const part of header.split(";")) {
     const [k, ...v] = part.trim().split("=");
-    if (k === name) return decodeURIComponent(v.join("=")).slice(0, 300) || undefined;
+    if (k !== name) continue;
+    // Una cookie mal formada no debe tumbar el registro de la solicitud; un valor recortado no sirve a Meta.
+    let value = v.join("=");
+    try {
+      value = decodeURIComponent(value);
+    } catch {
+      // Se usa tal cual llegó.
+    }
+    return value && value.length <= 1100 ? value : undefined;
   }
   return undefined;
 }

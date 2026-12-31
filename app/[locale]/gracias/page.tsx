@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { ImperpreNavbar } from "@/components/imperpre/Navbar";
 import { ImperpreFooter } from "@/components/imperpre/Footer";
-import { footerWhatsappMessage } from "@/components/imperpre/content";
+import { isFolio, whatsappMessage } from "@/components/imperpre/content";
 import { contactEmail, contactPhone, getWhatsappUrl } from "@/lib/site";
 
 // Página de agradecimiento después de solicitar la revisión técnica. No se indexa.
@@ -13,7 +13,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function GraciasPage() {
+type Props = { searchParams: Promise<{ folio?: string | string[] }> };
+
+export default async function GraciasPage({ searchParams }: Props) {
+  const { folio: raw } = await searchParams;
+  const folio = typeof raw === "string" && isFolio(raw) ? raw : null;
   return (
     <>
       <ImperpreNavbar />
@@ -24,6 +28,11 @@ export default function GraciasPage() {
           <p className="mb-6 text-base leading-relaxed text-industrial-300">
             Te contactaremos por WhatsApp o llamada al número que dejaste para confirmar la fecha de la visita.
           </p>
+          {folio && (
+            <p className="mb-6 text-base text-steel-light">
+              Tu folio es <strong>{folio}</strong>. Guárdalo para cualquier seguimiento.
+            </p>
+          )}
           <ol className="mb-8 ml-5 list-decimal space-y-2 text-sm leading-relaxed text-industrial-300">
             <li>Te confirmamos por WhatsApp o llamada la fecha y la hora de la revisión.</li>
             <li>Visitamos el inmueble y revisamos la losa por arriba y por abajo.</li>
@@ -32,7 +41,7 @@ export default function GraciasPage() {
           <div className="flex flex-wrap gap-4 text-sm">
             <a
               className="rounded-sm bg-amber-400 px-5 py-3 font-semibold text-industrial-950"
-              href={getWhatsappUrl(footerWhatsappMessage)}
+              href={getWhatsappUrl(whatsappMessage(folio))}
               target="_blank"
               rel="noopener noreferrer"
             >

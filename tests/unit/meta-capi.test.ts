@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { buildEvent, fbcFrom, normalizePhone, readCookie, sha256 } from '@/lib/meta-capi';
-import { eventFor, toMetaEvent } from '@/lib/qualified-leads';
+import { parseAmount, parseStageDate, planRow } from '@/lib/qualified-leads';
 
 describe('datos para la API de conversiones', () => {
   it('normaliza teléfonos mexicanos con lada 52', () => {
@@ -28,18 +28,56 @@ describe('datos para la API de conversiones', () => {
     expect(readCookie('a=1; _fbp=fb.1.2.3', '_fbp')).toBe('fb.1.2.3');
   });
 
-  it('decide el evento según la columna Calificado', () => {
-    expect(eventFor('Sí, calificado')).toBe('ProspectoCalificado');
-    expect(eventFor('Cerrado (ganado)')).toBe('ClienteCerrado');
-    expect(eventFor('No calificado')).toBeNull();
-    expect(eventFor('')).toBeNull();
+});
+
+const NOW = Date.parse('2027-01-10T15:00:00-06:00');
+const meta = '{"fbp":"fb.1.2.3","ua":"UA"}';
+const events = (row: Parameters<typeof planRow>[0]) => planRow(row, NOW).filter((p) => p.event).map((p) => p.event!);
+
+describe('etapas comerciales', () => {
+  it('decide los eventos según la fila', () => {
+    expect(events({ row: 2, id: 'a1', calificado: 'Sí, calificado', datosMeta: meta }).map((e) => e.eventName)).toEqual(['ProspectoCalificado']);
+    expect(events({ row: 2, id: 'a1', calificado: 'Cerrado (ganado)', datosMeta: meta, cierre: '2027-01-09', importe: '$48,500.00 MXN' })[0]).toMatchObject({
+      eventName: 'ClienteCerrado',
+      eventId: 'ClienteCerrado-a1',
+      customData: { value: 48500, currency: 'MXN' },
+    });
+    expect(events({ row: 2, id: 'a1', calificado: 'No calificado', visita: '2027-01-09', datosMeta: meta })).toEqual([]);
+    expect(events({ row: 2, id: 'a1', datosMeta: meta })).toEqual([]);
   });
 
-  it('no manda calificados de visitantes sin permiso de medición', () => {
-    expect(toMetaEvent({ row: 5, id: 'a1', calificado: 'Sí', datosMeta: '' }).event).toBeUndefined();
-    const ok = toMetaEvent({ row: 5, id: 'a1', calificado: 'Sí', telefono: '8331112233', datosMeta: '{"fbp":"fb.1.2.3","ua":"UA"}' });
-    expect(ok.event?.eventName).toBe('ProspectoCalificado');
-    expect(ok.event?.user.fbp).toBe('fb.1.2.3');
+  it('usa la fecha real de cada etapa en hora de Monterrey', () => {
+    const [e] = events({ row: 2, id: 'a1', visita: '05/01/2027 13:00', datosMeta: meta });
+    expect(e!.eventName).toBe('VisitaRealizada');
+    expect(e!.eventTime).toBe(Date.parse('2027-01-05T19:00:00Z') / 1000);
+    expect(parseStageDate('2027-01-10', Date.parse('2027-01-10T08:00:00-06:00'))).toBe(Date.parse('2027-01-10T08:00:00-06:00') / 1000);
+    expect(parseStageDate('31/02/2027', NOW)).toBe('invalid');
+    expect(parseStageDate('2027-02-01', NOW)).toBe('future');
+  });
+
+  it('no manda fechas viejas, futuras ni ilegibles', () => {
+    expect(planRow({ row: 2, id: 'a1', visita: '2026-12-24', datosMeta: meta }, NOW)[0]!.result!.status).toContain('7 días');
+    expect(planRow({ row: 2, id: 'a1', visita: '2027-02-01', datosMeta: meta }, NOW)).toEqual([]);
+    expect(planRow({ row: 2, id: 'a1', visita: 'ayer', datosMeta: meta }, NOW)[0]!.problem).toContain('fecha');
+    expect(planRow({ row: 2, id: 'a1', calificado: 'Cerrado (ganado)', datosMeta: meta }, NOW)[0]!.problem).toContain('Contrato cerrado');
+  });
+
+  it('no repite lo ya enviado, ni con la columna anterior', () => {
+    const base = { row: 2, id: 'a1', calificado: 'Sí', datosMeta: meta };
+    expect(events({ ...base, enviados: 'ProspectoCalificado: 2027-01-09 09:00 enviado' })).toEqual([]);
+    expect(events({ ...base, enviadoMeta: '2027-01-09 09:00 · enviado como ProspectoCalificado' })).toEqual([]);
+  });
+
+  it('no manda nada de visitantes sin permiso de medición', () => {
+    for (const datosMeta of ['', 'no-es-json']) {
+      expect(events({ row: 2, id: 'a1', calificado: 'Sí', datosMeta })).toEqual([]);
+    }
+  });
+
+  it('interpreta importes y rechaza los dudosos', () => {
+    expect(parseAmount('48500')).toBe(48500);
+    expect(parseAmount('aprox 40 mil')).toBeUndefined();
+    expect(parseAmount('0')).toBeUndefined();
   });
 });
 
@@ -103,34 +141,45 @@ describe('/api/lead con la API de conversiones', () => {
   });
 });
 
-describe('envío diario de calificados', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('manda los calificados con permiso y anota el resultado en la hoja', async () => {
-    process.env.META_CAPI_TOKEN = 'token-de-prueba';
-    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
-      if (String(url).includes('graph.facebook.com')) return new Response(JSON.stringify({ events_received: 1 }), { status: 200 });
-      if (init?.method === 'POST') return new Response(JSON.stringify({ ok: true }), { status: 200 });
-      return new Response(
-        JSON.stringify({
-          ok: true,
-          rows: [
-            { row: 3, id: 'a1', calificado: 'Sí, calificado', datosMeta: '{"fbp":"fb.1.2.3"}' },
-            { row: 4, id: 'b2', calificado: 'Sí, calificado', datosMeta: '' },
-          ],
-        }),
-        { status: 200 },
-      );
-    });
-    vi.stubGlobal('fetch', fetchMock);
-    const { syncQualifiedLeads } = await import('@/lib/qualified-leads');
-    const r = await syncQualifiedLeads('https://script.example.com/exec?k=test');
-    expect(r).toEqual({ pending: 2, sent: 1, skipped: 1 });
-    expect(String(fetchMock.mock.calls[0]![0])).toContain('action=pending');
-    const mark = fetchMock.mock.calls.find((c) => c[1]?.method === 'POST' && String(c[0]).includes('script.example.com'))!;
-    const body = JSON.parse(String(mark[1]!.body));
-    expect(body.action).toBe('markMeta');
-    expect(body.results).toHaveLength(2);
+describe('envío diario de etapas', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
     delete process.env.META_CAPI_TOKEN;
+  });
+
+  const receiver = (rows: unknown[], metaStatus = 200, version: number | undefined = 2) =>
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (String(url).includes('graph.facebook.com')) return new Response(JSON.stringify({ events_received: 1 }), { status: metaStatus });
+      if (init?.method === 'POST') return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      return new Response(JSON.stringify({ ok: true, version, rows }), { status: 200 });
+    });
+  const marks = (fetchMock: ReturnType<typeof receiver>) =>
+    fetchMock.mock.calls.filter((c) => c[1]?.method === 'POST' && String(c[0]).includes('script.example.com')).flatMap((c) => JSON.parse(String(c[1]!.body)).results);
+
+  const run = async (fetchMock: ReturnType<typeof receiver>) => {
+    process.env.META_CAPI_TOKEN = 'token-de-prueba';
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { syncQualifiedLeads } = await import('@/lib/qualified-leads');
+    return syncQualifiedLeads('https://script.example.com/exec?k=test');
+  };
+
+  it('manda lo que tiene permiso y anota el resultado', async () => {
+    const fetchMock = receiver([
+      { row: 3, id: 'a1', calificado: 'Sí, calificado', datosMeta: '{"fbp":"fb.1.2.3"}' },
+      { row: 4, id: 'b2', calificado: 'Sí, calificado', datosMeta: '' },
+    ]);
+    expect(await run(fetchMock)).toMatchObject({ rows: 2, sent: 1, skipped: 1, failed: 0 });
+    expect(marks(fetchMock)).toHaveLength(2);
+  });
+
+  it('si Meta falla no marca como enviado, para reintentar mañana', async () => {
+    const fetchMock = receiver([{ row: 3, id: 'a1', calificado: 'Sí', datosMeta: '{"fbp":"fb.1.2.3"}' }], 500);
+    expect(await run(fetchMock)).toMatchObject({ sent: 0, failed: 1 });
+    expect(marks(fetchMock)).toEqual([]);
+  });
+
+  it('avisa si la hoja todavía tiene el receptor anterior', async () => {
+    await expect(run(receiver([], 200, 1))).rejects.toThrow('desactualizado');
   });
 });

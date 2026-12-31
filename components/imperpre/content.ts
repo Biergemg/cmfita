@@ -146,26 +146,35 @@ export const works = {
 
 export const faqTitle = "Antes de solicitar la revisión";
 
-// Solicitud en 5 datos: superficie, razón social, persona responsable, WhatsApp y correo.
+// Solicitud: superficie, persona y WhatsApp son obligatorios; empresa y correo son opcionales.
 // Lo que califica es la superficie; el tipo de inmueble no cambia la atención.
 export const valuation = {
   title: "Solicita la revisión técnica de tu azotea",
   intro: "Déjanos tus datos y te confirmamos la fecha de la visita por WhatsApp o llamada.",
   sizeLegend: "Superficie aproximada de la azotea",
   sizes: ["100 a 300 m²", "300 a 1,000 m²", "Más de 1,000 m²", "No lo sé"],
-  companyLabel: "Razón social",
-  companyPlaceholder: "Nombre de la empresa o institución",
+  companyLabel: "Empresa o institución (si aplica)",
+  companyPlaceholder: "Déjalo vacío si es tu casa",
   whoLabel: "Nombre de la persona responsable",
   whoPlaceholder: "A quién nos dirigimos",
   phoneLabel: "Número de WhatsApp",
   phonePlaceholder: "10 dígitos",
-  emailLabel: "Correo",
-  emailPlaceholder: "nombre@empresa.com",
+  emailLabel: "Correo (opcional)",
+  emailPlaceholder: "nombre@correo.com",
   missing: "Para enviar la solicitud falta:",
   incentiveTitle: "Lo que recibes",
   incentive: "Después de la visita, la Ficha de Hallazgos de tu azotea. Se queda en tu empresa, contrates o no.",
   cta: CTA,
   fine: "Sin costo y sin compromiso. Sujeta a cobertura y agenda.",
+  sending: "Enviando…",
+  errors: {
+    offline: "No hay conexión. Tus datos siguen en el formulario: revisa tu internet y vuelve a intentar.",
+    rejected: "No pudimos aceptar la solicitud. Revisa los datos o escríbenos por WhatsApp.",
+    too_many: "Hubo demasiados intentos. Espera unos minutos o escríbenos por WhatsApp.",
+    failed: "No pudimos guardar tu solicitud. Vuelve a intentar o envíanos tus datos por WhatsApp.",
+  },
+  retry: "Volver a intentar",
+  fallback: "Enviar mis datos por WhatsApp",
 };
 
 export type ValuationInput = {
@@ -182,14 +191,27 @@ export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v
 export function missingAnswers(input: ValuationInput): Array<{ id: string; label: string }> {
   const out: Array<{ id: string; label: string }> = [];
   if (!input.size) out.push({ id: "imp-z-0", label: "superficie aproximada" });
-  if (!input.company.trim()) out.push({ id: "imp-company", label: "razón social" });
   if (!input.who.trim()) out.push({ id: "imp-who", label: "nombre de la persona responsable" });
   if ((input.phone ?? "").replace(/\D/g, "").length < 10) out.push({ id: "imp-phone", label: "número de WhatsApp (10 dígitos)" });
   const email = (input.email ?? "").trim();
-  if (!email) out.push({ id: "imp-email", label: "correo" });
-  else if (!isEmail(email)) out.push({ id: "imp-email", label: "correo válido" });
+  if (email && !isEmail(email)) out.push({ id: "imp-email", label: "correo válido" });
   return out;
 }
 
 export const footerWhatsappMessage = "Hola, Imperpre. Ya llené mi formulario de revisión.";
+
+export const isFolio = (value: string | undefined | null): value is string => /^IMP-[0-9A-F]{8}$/.test(value ?? "");
+
+export const whatsappMessage = (folio?: string | null) =>
+  isFolio(folio) ? `${footerWhatsappMessage} Folio ${folio}.` : footerWhatsappMessage;
+
+// Recuperación cuando el formulario no pudo guardarse: la persona manda sus datos ella misma.
+export const fallbackWhatsappMessage = (input: ValuationInput) =>
+  [
+    "Hola, Imperpre. El formulario no se pudo enviar. Quiero una revisión.",
+    `Nombre: ${input.who}`,
+    ...(input.company ? [`Empresa: ${input.company}`] : []),
+    `Superficie: ${input.size ?? "N/D"}`,
+    `WhatsApp: ${input.phone ?? "N/D"}`,
+  ].join("\n");
 

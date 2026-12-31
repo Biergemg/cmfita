@@ -5,13 +5,21 @@
 
 const FBC_MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
 
+// Meta pide no modificar el fbclid. Un valor absurdamente largo se descarta entero: recortado no sirve.
+export const MAX_FBCLID = 1000;
+
+export function cleanFbclid(value: string | null | undefined): string | undefined {
+  const v = value?.trim();
+  return v && v.length <= MAX_FBCLID && /^[A-Za-z0-9._-]+$/.test(v) ? v : undefined;
+}
+
 let captured: string | undefined;
 
 // Lee fbclid de la URL actual (o de la que se pase) y lo recuerda; devuelve el último clic visto en esta página.
 export function captureFbclid(search?: string): string | undefined {
   const query = search ?? (typeof window === "undefined" ? "" : window.location.search);
-  const value = new URLSearchParams(query).get("fbclid")?.trim();
-  if (value) captured = value.slice(0, 200);
+  const value = cleanFbclid(new URLSearchParams(query).get("fbclid"));
+  if (value) captured = value;
   return captured;
 }
 

@@ -26,7 +26,7 @@ export default function PrivacidadPage() {
             <h1 className="mb-3 text-3xl font-bold text-steel-light md:text-4xl">
               Aviso de privacidad
             </h1>
-            <p className="text-sm text-industrial-500">Última actualización: 16 de diciembre de 2026</p>
+            <p className="text-sm text-industrial-500">Última actualización: 30 de diciembre de 2026</p>
           </div>
 
           {/* Intro */}
@@ -198,13 +198,15 @@ export default function PrivacidadPage() {
                 como se explica en la sección 6.
               </p>
               <p className="mb-3 text-industrial-400">
-                Si envía el formulario de revisión, nuestro servidor también avisa a Meta de esa
-                solicitud mediante su API de conversiones, con datos técnicos de la visita: dirección IP, tipo de navegador,
-                página de origen y los identificadores de las cookies de Meta. No se envían su nombre, su empresa ni lo que
-                escribió en el formulario. Esos datos técnicos se guardan junto con su solicitud en nuestra hoja de cálculo.
-                Si después su solicitud resulta en un proyecto viable o contratado, podemos enviar a Meta un segundo aviso
-                con esos mismos datos y, si usted nos dio su teléfono, ese número en formato cifrado, para que Meta muestre
-                nuestros anuncios a empresas parecidas.
+                Si envía el formulario de revisión y su solicitud queda registrada, nuestro servidor también avisa a Meta
+                mediante su API de conversiones con: dirección IP, tipo de navegador, página de origen, los identificadores
+                de las cookies y del clic en el anuncio y, en formato cifrado (hash), su teléfono, su correo si lo escribió y
+                un número interno de la solicitud. El Pixel de Meta puede además tomar de la página el teléfono o el correo en
+                formato cifrado, según la configuración de coincidencia avanzada de Meta. No enviamos en texto legible su
+                nombre, su empresa ni los datos del inmueble. Los datos técnicos se guardan junto con su solicitud en nuestra
+                hoja de cálculo. Si después su solicitud se califica, se realiza la visita o se contrata el trabajo, podemos
+                enviar a Meta un aviso de cada uno de esos avances con los mismos datos técnicos y su teléfono cifrado y, en
+                caso de contratación, el importe contratado, para medir y mejorar nuestros anuncios.
               </p>
               <p className="text-industrial-400">
                 El detalle de las tecnologías utilizadas está en la{" "}

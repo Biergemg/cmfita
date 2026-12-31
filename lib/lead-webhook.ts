@@ -3,7 +3,7 @@
 // de esa cuenta. No necesita correo con dominio ni registros DNS. La dirección (con su clave) va en LEAD_WEBHOOK_URL.
 
 export type WebhookLead = {
-  site: "FITA" | "Imperpre";
+  site: "FITA" | "Imperpre" | "PRUEBA Imperpre";
   subject: string;
   text: string;
   replyTo?: string;
@@ -14,20 +14,20 @@ export function hasLeadWebhook(): boolean {
   return Boolean(process.env.LEAD_WEBHOOK_URL);
 }
 
-// Devuelve true si el receptor confirmó que guardó la solicitud. Lanza un error si respondió mal.
-export async function sendLeadWebhook(payload: WebhookLead): Promise<boolean> {
+// Resuelve solo si el receptor confirmó que la solicitud está guardada. Lanza un error en cualquier otro caso.
+export async function sendLeadWebhook(payload: WebhookLead): Promise<{ duplicate: boolean }> {
   const url = process.env.LEAD_WEBHOOK_URL;
-  if (!url) return false;
+  if (!url) throw new Error("webhook sin configurar");
   // Apps Script responde con una redirección; fetch la sigue y devuelve el JSON del receptor.
   const response = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
     redirect: "follow",
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error(`webhook ${response.status}`);
-  const json = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+  const json = (await response.json().catch(() => null)) as { ok?: boolean; duplicate?: boolean; error?: string } | null;
   if (!json?.ok) throw new Error(`webhook rechazó la solicitud: ${json?.error ?? "sin respuesta"}`);
-  return true;
+  return { duplicate: Boolean(json.duplicate) };
 }

@@ -56,13 +56,18 @@ function trackPageView() {
   }, 1500);
 }
 
+// Vistas previas y desarrollo no cargan el Pixel: sus visitas y pruebas no deben contar en los anuncios.
+function isMeasuredHost(): boolean {
+  return window.location.hostname === "imperpre.cmfita.com";
+}
+
 // Pixel de Meta de Imperpre. Se carga en cada visita, sin esperar a que el visitante pulse un botón del aviso:
 // así Meta cuenta todas las visitas que llegan de los anuncios. El aviso de cookies solo informa.
 export function MetaPixel({ pixelId }: { pixelId: string }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!pixelId) return;
+    if (!pixelId || !isMeasuredHost()) return;
     // Clic del anuncio (fbclid) de la URL de llegada, guardado también en la cookie _fbc.
     captureFbclid();
     writeFbcCookie();
@@ -71,7 +76,7 @@ export function MetaPixel({ pixelId }: { pixelId: string }) {
 
   // Primera vista y cada cambio de ruta.
   useEffect(() => {
-    if (!pixelId || !pathname) return;
+    if (!pixelId || !pathname || !isMeasuredHost()) return;
     trackPageView();
   }, [pixelId, pathname]);
 
