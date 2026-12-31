@@ -15,7 +15,11 @@ const profiles = {
 
 const send = (page: Page) => page.locator('#valoracion button', { hasText: BUTTON });
 async function fill(page: Page) {
-  await page.check('#imp-z-1', { force: true });
+  // Se centra cada opción antes de tocarla: el aviso de cookies fijo tapa la parte baja de la pantalla.
+  for (const id of ['#imp-t-0', '#imp-z-1']) {
+    await page.locator(id).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.check(id, { force: true });
+  }
   await page.fill('#imp-who', 'Persona de Prueba');
   await page.fill('#imp-phone', '000 000 0000');
 }

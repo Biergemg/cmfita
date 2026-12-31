@@ -18,12 +18,14 @@ import { captureFbclid, currentFbclid, writeFbcCookie } from "@/lib/meta-click";
 import { contactEmail, contactPhone, getWhatsappUrl } from "@/lib/site";
 import { submitLead } from "@/lib/submit-lead";
 
-// Solicitud de revisión: superficie, persona y WhatsApp; empresa y correo opcionales.
+// Solicitud de revisión: inmueble, superficie, persona y WhatsApp; situación, empresa y correo opcionales.
 // Solo cuando el servidor confirma que quedó guardada se cuenta la conversión, se abre WhatsApp con el folio y se pasa a
 // la página de gracias. Si falla, se reintenta y se ofrece mandar los datos por WhatsApp.
 // Si falta un dato, se indica cuál y no se envía. Antes del formulario no hay WhatsApp.
 const DRAFT_KEY = "imperpre-solicitud";
 type Draft = {
+  propertyType?: string;
+  active?: string;
   size: (typeof valuation.sizes)[number] | undefined;
   company: string;
   who: string;
@@ -50,6 +52,8 @@ function writeDraft(draft: Draft | null): void {
 }
 
 export function Valuation() {
+  const [propertyType, setPropertyType] = useState<string>();
+  const [active, setActive] = useState<string>();
   const [size, setSize] = useState<string>();
   const [company, setCompany] = useState("");
   const [who, setWho] = useState("");
@@ -71,6 +75,8 @@ export function Valuation() {
     const saved = readDraft();
     if (!saved) return;
     const frame = requestAnimationFrame(() => {
+      setPropertyType(saved.propertyType);
+      setActive(saved.active);
       setSize(saved.size);
       setCompany(saved.company);
       setWho(saved.who);
@@ -97,13 +103,14 @@ export function Valuation() {
     return () => observer.disconnect();
   }, []);
 
-  const input = { size, company: company.trim(), who: who.trim(), phone: phone.trim(), email: email.trim() };
+  const input = { propertyType, active, size, company: company.trim(), who: who.trim(), phone: phone.trim(), email: email.trim() };
   const missing = missingAnswers(input);
   const isMissing = (id: string) => (tried && missing.some((m) => m.id === id) ? true : undefined);
 
   useEffect(() => {
-    if (size || company || who || phone || email) writeDraft({ size, company, who, phone, email, attempt: attempt.current });
-  }, [size, company, who, phone, email]);
+    if (propertyType || active || size || company || who || phone || email)
+      writeDraft({ propertyType, active, size, company, who, phone, email, attempt: attempt.current });
+  }, [propertyType, active, size, company, who, phone, email]);
 
   const onStart = () => {
     if (started.current) return;
@@ -135,7 +142,7 @@ export function Valuation() {
     if (attempt.current?.key !== key) attempt.current = { key, eventId: newEventId() };
     // El mismo id va al Pixel y a la API de conversiones para que Meta cuente un solo Lead.
     const { eventId } = attempt.current;
-    writeDraft({ size, company, who, phone, email, attempt: attempt.current });
+    writeDraft({ propertyType, active, size, company, who, phone, email, attempt: attempt.current });
 
     const result = await submitLead({ ...input, page: window.location.pathname, utm, eventId, consent: true });
     if (!result.ok) {
@@ -175,12 +182,36 @@ export function Valuation() {
           </p>
 
           <fieldset className={styles.fieldset}>
+            <legend className={styles.legend}>{valuation.typeLegend}</legend>
+            <div className={styles.seg}>
+              {valuation.types.map((o, i) => (
+                <span key={o} className={styles.opt}>
+                  <input type="radio" name="imp-type" id={`imp-t-${i}`} checked={propertyType === o} onChange={() => setPropertyType(o)} />
+                  <label htmlFor={`imp-t-${i}`}>{o}</label>
+                </span>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className={styles.fieldset}>
             <legend className={styles.legend}>{valuation.sizeLegend}</legend>
             <div className={styles.seg}>
               {valuation.sizes.map((o, i) => (
                 <span key={o} className={styles.opt}>
                   <input type="radio" name="imp-size" id={`imp-z-${i}`} checked={size === o} onChange={() => setSize(o)} />
                   <label htmlFor={`imp-z-${i}`}>{o}</label>
+                </span>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className={styles.fieldset}>
+            <legend className={styles.legend}>{valuation.situationLegend}</legend>
+            <div className={styles.seg}>
+              {valuation.situations.map((o, i) => (
+                <span key={o} className={styles.opt}>
+                  <input type="radio" name="imp-situation" id={`imp-s-${i}`} checked={active === o} onChange={() => setActive(o)} />
+                  <label htmlFor={`imp-s-${i}`}>{o}</label>
                 </span>
               ))}
             </div>
