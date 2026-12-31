@@ -132,9 +132,11 @@ async function callReceiver(url: string, init?: RequestInit) {
   return json;
 }
 
-export type SyncSummary = { rows: number; sent: number; skipped: number; failed: number; problems: string[] };
+export type PendingEvent = { eventId: string; eventName: string; eventTime?: number };
+export type SyncSummary = { rows: number; sent: number; skipped: number; failed: number; problems: string[]; dryRun?: boolean; pending?: PendingEvent[] };
 
-export async function syncQualifiedLeads(webhookUrl: string): Promise<SyncSummary> {
+// Sin «send» solo lista lo que mandaría: no transmite a Meta ni anota nada en la hoja.
+export async function syncQualifiedLeads(webhookUrl: string, { send = false }: { send?: boolean } = {}): Promise<SyncSummary> {
   const sep = webhookUrl.includes("?") ? "&" : "?";
   const answer = await callReceiver(`${webhookUrl}${sep}action=stages`);
   if (answer.version !== 2) throw new Error("receptor desactualizado: falta publicar apps-script/receptor.gs");
@@ -146,6 +148,18 @@ export async function syncQualifiedLeads(webhookUrl: string): Promise<SyncSummar
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "markStages", results }),
     });
+
+  if (!send) {
+    summary.dryRun = true;
+    summary.pending = [];
+    for (const row of rows) {
+      for (const { event, problem } of planRow(row)) {
+        if (problem) summary.problems.push(problem);
+        else if (event) summary.pending.push({ eventId: event.eventId!, eventName: event.eventName, eventTime: event.eventTime });
+      }
+    }
+    return summary;
+  }
 
   let budget = 100;
   const skipped: StageResult[] = [];

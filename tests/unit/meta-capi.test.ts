@@ -156,12 +156,12 @@ describe('envío diario de etapas', () => {
   const marks = (fetchMock: ReturnType<typeof receiver>) =>
     fetchMock.mock.calls.filter((c) => c[1]?.method === 'POST' && String(c[0]).includes('script.example.com')).flatMap((c) => JSON.parse(String(c[1]!.body)).results);
 
-  const run = async (fetchMock: ReturnType<typeof receiver>) => {
+  const run = async (fetchMock: ReturnType<typeof receiver>, send = true) => {
     process.env.META_CAPI_TOKEN = 'token-de-prueba';
     vi.stubGlobal('fetch', fetchMock);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const { syncQualifiedLeads } = await import('@/lib/qualified-leads');
-    return syncQualifiedLeads('https://script.example.com/exec?k=test');
+    return syncQualifiedLeads('https://script.example.com/exec?k=test', { send });
   };
 
   it('manda lo que tiene permiso y anota el resultado', async () => {
@@ -171,6 +171,12 @@ describe('envío diario de etapas', () => {
     ]);
     expect(await run(fetchMock)).toMatchObject({ rows: 2, sent: 1, skipped: 1, failed: 0 });
     expect(marks(fetchMock)).toHaveLength(2);
+  });
+
+  it('sin autorización solo lista: no transmite ni anota', async () => {
+    const fetchMock = receiver([{ row: 3, id: 'a1', calificado: 'Sí', datosMeta: '{"fbp":"fb.1.2.3"}' }]);
+    expect(await run(fetchMock, false)).toMatchObject({ sent: 0, dryRun: true, pending: [{ eventId: 'ProspectoCalificado-a1' }] });
+    expect(fetchMock.mock.calls).toHaveLength(1);
   });
 
   it('si Meta falla no marca como enviado, para reintentar mañana', async () => {

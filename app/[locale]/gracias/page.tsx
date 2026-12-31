@@ -36,7 +36,7 @@ export default async function GraciasPage({ searchParams }: Props) {
           <ol className="mb-8 ml-5 list-decimal space-y-2 text-sm leading-relaxed text-industrial-300">
             <li>Te confirmamos por WhatsApp o llamada la fecha y la hora de la revisión.</li>
             <li>Visitamos el inmueble y revisamos la losa por arriba y por abajo.</li>
-            <li>Te entregamos la Ficha de Hallazgos. Se queda en tu empresa, contrates o no.</li>
+            <li>Te entregamos la Ficha de Hallazgos. Se queda contigo, contrates o no.</li>
           </ol>
           <div className="flex flex-wrap gap-4 text-sm">
             <a

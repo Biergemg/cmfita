@@ -61,7 +61,7 @@ export function Discovery() {
   );
 }
 
-// La oferta: revisión técnica sin costo + Ficha de Hallazgos que se queda en la empresa. Solo vende la revisión.
+// La oferta: revisión técnica sin costo + Ficha de Hallazgos que se queda con el cliente. Solo vende la revisión.
 export function Offer() {
   return (
     <section id="revision" className={`${styles.section} ${styles.offerSec}`} aria-labelledby="imp-oferta">

@@ -33,7 +33,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: true, skipped: "sin configurar" });
   }
   try {
-    const result = await syncQualifiedLeads(webhook);
+    // Transmitir exige autorización explícita: META_ETAPAS_ENVIAR=1. Sin ella solo se lista lo pendiente.
+    const result = await syncQualifiedLeads(webhook, { send: process.env.META_ETAPAS_ENVIAR === "1" });
     console.info("[calificados]", JSON.stringify(result));
     return NextResponse.json({ ok: result.failed === 0, ...result }, { status: result.failed ? 502 : 200 });
   } catch (err) {

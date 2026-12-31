@@ -61,7 +61,7 @@ test.describe('Imperpre móvil (<=760px)', () => {
     await open(page);
     await page.waitForTimeout(2200);
     const cta = page.locator('#imp-h1 ~ div a', { hasText: 'Pedir mi revisión sin costo' });
-    const note = page.getByText('La ficha se queda en tu empresa, contrates o no.');
+    const note = page.getByText('La ficha se queda contigo, contrates o no.');
     await expect(cta).toBeInViewport();
     await expect(note).toBeInViewport();
     const n = await note.boundingBox();
@@ -78,10 +78,10 @@ test.describe('Imperpre móvil (<=760px)', () => {
 });
 
 test.describe('Imperpre: oferta, calificación y conversión', () => {
-  test('la Ficha de Hallazgos y la condición «se queda en la empresa» están publicadas', async ({ page }) => {
+  test('la Ficha de Hallazgos y la condición «se queda contigo» están publicadas', async ({ page }) => {
     await open(page);
     await expect(page.getByRole('heading', { name: 'Ficha de Hallazgos de la Azotea' })).toBeVisible();
-    await expect(page.getByText('Se queda en tu empresa, contrates o no.').first()).toBeVisible();
+    await expect(page.getByText('Se queda contigo, contrates o no.').first()).toBeVisible();
   });
 
   test('sin las respuestas de calificación no se envía y se indica qué falta', async ({ page }) => {
