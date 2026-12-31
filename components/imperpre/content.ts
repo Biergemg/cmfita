@@ -1,7 +1,7 @@
 import { contactEmail, contactPhone } from "@/lib/site";
 
 // Texto de la landing de Imperpre para empresas e instituciones (B2B). Alcance: solo losa de concreto y solo membrana
-// prefabricada termofusionada. Casas solo de 100 a 300 m²; también lámina. La página vende solo la revisión técnica (el diagnóstico).
+// prefabricada termofusionada. Casas sin mínimo de superficie publicado; también lámina. La página vende solo la revisión técnica (el diagnóstico).
 // Recorrido: reconocer la situación, entender por qué el agua no gotea donde entra, la oferta, obras, solicitar la revisión;
 // después, cómo se corrige y preguntas frecuentes (niveles de membrana y garantía van ahí).
 // No se publican marcas, clientes ni metros ejecutados.
@@ -81,7 +81,7 @@ export const offer = {
   season: "Una azotea mojada no se impermeabiliza bien, por eso conviene revisarla en meses secos, antes de la temporada de lluvias.",
   cta: CTA,
   eligibility:
-    "Para empresas e instituciones en Tampico, Ciudad Madero y Altamira, y para casas con azotea de 100 a 300 m². Revisamos azoteas de losa de concreto y también techos de lámina.",
+    "Para empresas e instituciones en Tampico, Ciudad Madero y Altamira, y para casas. Revisamos azoteas de losa de concreto y también techos de lámina.",
 };
 
 export const method = {
@@ -152,7 +152,7 @@ export const valuation = {
   title: "Solicita la revisión técnica de tu azotea",
   intro: "Déjanos tus datos y te confirmamos la fecha de la visita por WhatsApp o llamada.",
   sizeLegend: "Superficie aproximada de la azotea",
-  sizes: ["100 a 300 m²", "300 a 1,000 m²", "Más de 1,000 m²", "No lo sé"],
+  sizes: ["Menos de 100 m²", "100 a 300 m²", "300 a 1,000 m²", "Más de 1,000 m²", "No lo sé"],
   companyLabel: "Empresa o institución (si aplica)",
   companyPlaceholder: "Déjalo vacío si es tu casa",
   whoLabel: "Nombre de la persona responsable",
