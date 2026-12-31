@@ -17,9 +17,9 @@ export const nav = [
 ];
 
 export const hero = {
-  kicker: "Para empresas e instituciones en Tampico, Ciudad Madero y Altamira",
+  kicker: "Para casas, negocios e instituciones en Tampico, Ciudad Madero y Altamira",
   title: "Deja de pagar la misma reparación cada temporada: primero encontramos por dónde entra el agua.",
-  body: "Revisamos sin costo la losa de concreto de tu nave, bodega, oficina o edificio y te entregamos una Ficha de Hallazgos con fotos por zona: por dónde entra el agua, qué requiere atención y qué conviene hacer.",
+  body: "Revisamos sin costo la losa de concreto de tu casa, nave, bodega, oficina o edificio y te entregamos una Ficha de Hallazgos con fotos por zona: por dónde entra el agua, qué requiere atención y qué conviene hacer.",
   primary: CTA,
   secondary: "Ver qué incluye",
   note: "La ficha se queda contigo, contrates o no.",
