@@ -104,6 +104,7 @@ describe('/api/lead ante fallos', () => {
     ['dominio de producción servido por una vista previa', PROD, 'preview'],
   ])('%s: no contamina Meta', async (_n, host, env) => {
     if (env) process.env.VERCEL_ENV = env;
+    if (env === 'preview') vi.stubEnv('LEAD_WEBHOOK_TEST_URL', 'https://prueba.invalid/hoja');
     await call(post(lead, { host }));
     expect(fetchMock.mock.calls.some(isMeta)).toBe(false);
     const sheet = JSON.parse(fetchMock.mock.calls[0]![1].body);

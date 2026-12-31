@@ -81,7 +81,7 @@ test.describe('Imperpre: oferta, calificación y conversión', () => {
   test('la Ficha de Hallazgos y la condición «se queda en la empresa» están publicadas', async ({ page }) => {
     await open(page);
     await expect(page.getByRole('heading', { name: 'Ficha de Hallazgos de la Azotea' })).toBeVisible();
-    await expect(page.getByText('Se queda contigo, contrates o no.')).toBeVisible();
+    await expect(page.getByText('Se queda en tu empresa, contrates o no.').first()).toBeVisible();
   });
 
   test('sin las respuestas de calificación no se envía y se indica qué falta', async ({ page }) => {

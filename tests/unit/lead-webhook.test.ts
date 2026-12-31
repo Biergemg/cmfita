@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sendLeadWebhook } from '../../lib/lead-webhook';
 
 const send = vi.fn().mockResolvedValue({ data: { id: 'email_123' }, error: null });
 
@@ -87,5 +88,31 @@ describe('receptor de la hoja (LEAD_WEBHOOK_URL)', () => {
     expect(payload.site).toBe('Imperpre');
     expect(payload.fields.ubicacion).toBe('Tampico');
     expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe('aislamiento de vistas previas', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('en vista previa sin receptor de prueba no llama a la hoja real', async () => {
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    vi.stubEnv('LEAD_WEBHOOK_URL', 'https://real.invalid/hoja');
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(sendLeadWebhook({ site: 'PRUEBA Imperpre', subject: 's', text: 't', fields: {} })).resolves.toEqual({ duplicate: false });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('en vista previa con receptor de prueba usa solo ese', async () => {
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    vi.stubEnv('LEAD_WEBHOOK_URL', 'https://real.invalid/hoja');
+    vi.stubEnv('LEAD_WEBHOOK_TEST_URL', 'https://prueba.invalid/hoja');
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true })));
+    vi.stubGlobal('fetch', fetchMock);
+    await sendLeadWebhook({ site: 'PRUEBA Imperpre', subject: 's', text: 't', fields: {} });
+    expect(fetchMock.mock.calls[0]![0]).toBe('https://prueba.invalid/hoja');
   });
 });
