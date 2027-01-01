@@ -26,7 +26,7 @@ export default function TerminosPage() {
             <h1 className="mb-3 text-3xl font-bold text-steel-light md:text-4xl">
               Términos y condiciones
             </h1>
-            <p className="text-sm text-industrial-500">Última actualización: 16 de diciembre de 2026</p>
+            <p className="text-sm text-industrial-500">Última actualización: 1 de enero de 2027</p>
           </div>
 
           {/* Intro */}
@@ -34,10 +34,11 @@ export default function TerminosPage() {
             <p className="text-sm leading-relaxed text-industrial-300">
               Estos términos regulan el uso del sitio web de Imperpre y la solicitud de información,
               diagnóstico, visita técnica, cotización o propuesta relacionada con servicios de
-              impermeabilización para negocios, instituciones y casas dentro de la zona de atención de Construcción y Mantenimientos FITA S.A. de
+              impermeabilización para negocios e instituciones dentro de la zona de atención de Construcción y Mantenimientos FITA S.A. de
               C.V. (RFC CMF140509C49), con domicilio en Paseo de los Mexicas 126-D, Col. 16 de Septiembre,
               C.P. 89512, Ciudad Madero, Tamaulipas, responsable del servicio especializado Imperpre.
-              Imperpre es un servicio de FITA, no una sociedad independiente.
+              Imperpre es un servicio de FITA, no una sociedad independiente. La revisión sin costo aplica solo a
+              inmuebles no residenciales con losa de concreto de 100 m² o más.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-industrial-400">
               Al utilizar este sitio, enviar un formulario, contactarnos por WhatsApp, llamada o correo
@@ -55,7 +56,7 @@ export default function TerminosPage() {
               <p className="mb-3 text-industrial-400">
                 Imperpre es un servicio especializado de Construcción y Mantenimientos FITA S.A. de C.V.,
                 enfocado en revisión e impermeabilización de azoteas de losa de concreto y techos de lámina para
-                negocios, instituciones y casas en Tampico, Ciudad Madero, Altamira o cerca de la región.
+                negocios e instituciones en Tampico, Ciudad Madero, Altamira o cerca de la región.
               </p>
               <p className="mb-3">El servicio puede incluir, según diagnóstico y propuesta formal:</p>
               <ul className="ml-4 space-y-1.5 text-industrial-400">

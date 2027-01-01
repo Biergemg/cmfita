@@ -84,7 +84,9 @@ describe('etapas comerciales', () => {
 const lead = {
   company: 'Bodegas Prueba',
   who: 'Ana, gerente de mantenimiento',
-  roof: 'Losa de concreto',
+  propertyType: 'Bodega o nave',
+  size: '300 a 1,000 m²',
+  roof: 'Sí',
   page: '/es',
   eventId: '11111111-2222-3333-4444-555555555555',
 };

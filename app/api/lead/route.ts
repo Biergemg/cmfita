@@ -6,12 +6,15 @@ import { folioFor, leadId } from "@/lib/folio";
 import { imperpreLeadSchema, leadSummary, type ImperpreLead } from "@/lib/lead";
 import { hasLeadWebhook, sendLeadWebhook } from "@/lib/lead-webhook";
 import { fbcFrom, hasMetaCapi, readCookie, sendMetaEvents, type MetaEvent } from "@/lib/meta-capi";
+import { qualify } from "@/lib/qualification";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 // Registro de solicitudes de revisión de Imperpre. Solo responde ok:true si la solicitud quedó guardada:
 // en la hoja (LEAD_WEBHOOK_URL) o, si la hoja falla o no existe, en el correo de respaldo (Resend, opcional).
 // Si no quedó en ningún lado responde error y el formulario reintenta y ofrece WhatsApp.
-// El evento Lead a Meta se manda después de guardar, solo desde el dominio publicado y con permiso de medición.
+// El filtro (lib/qualification) se vuelve a aplicar aquí: lo descartado no se guarda, no avisa y no llega a Meta.
+// El evento Lead a Meta se manda después de guardar, solo si la solicitud está calificada, desde el dominio publicado
+// y con permiso de medición.
 
 export const maxDuration = 60;
 
@@ -89,6 +92,13 @@ export async function POST(request: Request) {
   const lead = parsed.data;
   if (lead.website) return NextResponse.json({ ok: true, saved: [] });
 
+  const status = qualify(lead);
+  if (status === "descartada") {
+    console.info("[imperpre-lead] descartada por el filtro", JSON.stringify({ size: lead.size, anuncio: lead.utm?.utm_content }));
+    return NextResponse.json({ ok: false, error: "not_qualified" }, { status: 422 });
+  }
+  const pending = status === "por_confirmar";
+
   const id = leadId(lead.eventId);
   const folio = folioFor(id);
   const receivedAt = new Date().toISOString();
@@ -114,11 +124,12 @@ export async function POST(request: Request) {
   let duplicate = false;
   if (hasLeadWebhook()) {
     const site = isPreview() ? "PRUEBA Imperpre" : "Imperpre";
+    const tag = pending ? "[POR CONFIRMAR] " : "";
     const utm = lead.utm ? Object.entries(lead.utm).map(([k, v]) => `${k}=${v}`).join(" ") : "";
     try {
       const result = await sendLeadWebhook({
         site,
-        subject: `${site} · solicitud de revisión · ${lead.company || lead.who}`,
+        subject: `${tag}${site} · solicitud de revisión · ${lead.company || lead.who}`,
         text: `Folio ${folio}\n${leadSummary(lead, id, receivedAt)}`,
         replyTo: lead.email || undefined,
         fields: {
@@ -132,7 +143,7 @@ export async function POST(request: Request) {
           detalle: [lead.roof ? `Azotea: ${lead.roof}` : "", lead.active ? `Goteras: ${lead.active}` : "", "Confirmar por WhatsApp o llamada"]
             .filter(Boolean)
             .join(" · "),
-          fueraDeAlcance: lead.outOfScope ? "sí" : "no",
+          fueraDeAlcance: pending ? "por confirmar" : "no",
           pagina: lead.page || "",
           utm,
           id,
@@ -145,7 +156,7 @@ export async function POST(request: Request) {
       console.error("[ALERTA][imperpre-lead] no se guardó en la hoja", id, String(err));
     }
   }
-  if (!saved.length && (await emailBackup(lead, id, receivedAt, hasLeadWebhook() ? "[NO QUEDÓ EN LA HOJA] " : ""))) {
+  if (!saved.length && (await emailBackup(lead, id, receivedAt, `${hasLeadWebhook() ? "[NO QUEDÓ EN LA HOJA] " : ""}${pending ? "[POR CONFIRMAR] " : ""}`))) {
     saved.push("email");
   }
   if (!saved.length) {
@@ -153,7 +164,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "storage_unavailable" }, { status: 503 });
   }
 
-  if (meta && hasMetaCapi()) {
+  if (!pending && meta && hasMetaCapi()) {
     const sent = await sendLeadToMeta({
       eventName: "Lead",
       eventId: lead.eventId,
@@ -164,5 +175,5 @@ export async function POST(request: Request) {
     if (sent) saved.push("meta");
   }
 
-  return NextResponse.json({ ok: true, id, folio, saved, duplicate });
+  return NextResponse.json({ ok: true, id, folio, saved, duplicate, qualified: !pending });
 }

@@ -16,7 +16,7 @@ const profiles = {
 const send = (page: Page) => page.locator('#valoracion button', { hasText: BUTTON });
 async function fill(page: Page) {
   // Se centra cada opción antes de tocarla: el aviso de cookies fijo tapa la parte baja de la pantalla.
-  for (const id of ['#imp-t-0', '#imp-z-1']) {
+  for (const id of ['#imp-t-0', '#imp-r-0', '#imp-z-1']) {
     await page.locator(id).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.check(id, { force: true });
   }
@@ -111,6 +111,63 @@ for (const [name, profile] of Object.entries(profiles)) {
     });
   });
 }
+
+// Filtro: lo descartado no ve datos de contacto, no llama al servidor y no dispara Lead.
+async function filtro(page: Page) {
+  const calls: string[] = [];
+  await page.route('**/api/lead', async (route) => { calls.push('api'); await route.fulfill({ json: { ok: true, folio: 'IMP-0A1B2C3D' } }); });
+  await page.addInitScript(() => {
+    const w = window as unknown as { pixel: unknown[][]; fbq: (...a: unknown[]) => void };
+    w.pixel = [];
+    w.fbq = (...a) => void w.pixel.push(a);
+  });
+  await load(page);
+  return { calls, leads: () => page.evaluate(() => (window as unknown as { pixel: unknown[][] }).pixel.filter((a) => a[1] === 'Lead').length) };
+}
+const pick = async (page: Page, ...ids: string[]) => {
+  for (const id of ids) {
+    await page.locator(id).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.check(id, { force: true });
+  }
+};
+
+test.describe('filtro previo al contacto', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  for (const [name, ids] of [
+    ['casa', ['#imp-t-5']],
+    ['menos de 100 m²', ['#imp-t-1', '#imp-r-0', '#imp-z-0']],
+    ['sin losa', ['#imp-t-4', '#imp-r-1', '#imp-z-2']],
+  ] as const) {
+    test(`${name}: sin contacto, sin envío y sin Lead`, async ({ page }) => {
+      const spy = await filtro(page);
+      await expect(page.locator('#imp-phone')).toHaveCount(0);
+      await pick(page, ...ids);
+      await expect(page.getByText('La revisión sin costo no aplica a este inmueble')).toBeVisible();
+      await expect(page.locator('#imp-phone')).toHaveCount(0);
+      await expect(send(page)).toHaveCount(0);
+      await expect(page.locator('#valoracion a[href^="tel:"], #valoracion a[href^="mailto:"]')).toHaveCount(0);
+      expect(spy.calls).toEqual([]);
+      expect(await spy.leads()).toBe(0);
+    });
+  }
+
+  for (const [name, size, leads, url] of [
+    ['calificada', '#imp-z-1', 1, /gracias\?folio=IMP-0A1B2C3D$/],
+    ['superficie desconocida', '#imp-z-4', 0, /revision=1/],
+  ] as const) {
+    test(`${name}: envía y cuenta ${leads} Lead`, async ({ page }) => {
+      const spy = await filtro(page);
+      await pick(page, '#imp-t-1', '#imp-r-0', size);
+      await page.fill('#imp-who', 'Persona de Prueba');
+      await page.fill('#imp-phone', '000 000 0000');
+      await send(page).click();
+      await page.waitForURL(url);
+      expect(spy.calls).toHaveLength(1);
+      expect(await spy.leads()).toBe(leads);
+    });
+  }
+});
 
 test('gracias ignora un folio inventado', async ({ page }) => {
   await page.goto(`${URL_}/gracias?folio=%3Cscript%3E`);

@@ -71,7 +71,7 @@ test.describe('Imperpre móvil (<=760px)', () => {
 
   test('la barra fija no aparece sobre el formulario', async ({ page }) => {
     await open(page);
-    await page.locator('#valoracion button', { hasText: 'Pedir mi revisión sin costo' }).scrollIntoViewIfNeeded();
+    await page.locator('#imp-z-0').scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     await expect(page.locator('[class*="mobileBar"]')).toHaveAttribute('data-hidden', 'true');
   });
@@ -87,11 +87,12 @@ test.describe('Imperpre: oferta, calificación y conversión', () => {
   test('sin las respuestas de calificación no se envía y se indica qué falta', async ({ page }) => {
     await open(page);
     const send = page.locator('#valoracion button', { hasText: 'Pedir mi revisión sin costo' });
+    await expect(send).toHaveCount(0);
+    for (const id of ['#imp-t-0', '#imp-r-0', '#imp-z-1']) await page.check(id, { force: true });
     const popup = page.waitForEvent('popup', { timeout: 1500 }).catch(() => null);
     await send.click();
     expect(await popup).toBeNull();
     const alert = page.locator('#valoracion [role="alert"]');
-    await expect(alert).toContainText('superficie aproximada');
     await expect(alert).toContainText('nombre de la persona responsable');
     await expect(alert).toContainText('número de WhatsApp');
     await expect(alert).not.toContainText('razón social');

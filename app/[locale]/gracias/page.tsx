@@ -13,10 +13,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-type Props = { searchParams: Promise<{ folio?: string | string[] }> };
+type Props = { searchParams: Promise<{ folio?: string | string[]; revision?: string | string[] }> };
 
 export default async function GraciasPage({ searchParams }: Props) {
-  const { folio: raw } = await searchParams;
+  const { folio: raw, revision } = await searchParams;
+  const pending = revision === "1";
   const folio = typeof raw === "string" && isFolio(raw) ? raw : null;
   return (
     <>
@@ -26,7 +27,9 @@ export default async function GraciasPage({ searchParams }: Props) {
           <p className="mb-2 text-xs uppercase tracking-[0.2em] text-industrial-500">Imperpre · Operado por FITA</p>
           <h1 className="mb-4 text-3xl font-bold text-steel-light md:text-4xl">Recibimos tu solicitud</h1>
           <p className="mb-6 text-base leading-relaxed text-industrial-300">
-            Te contactaremos por WhatsApp o llamada al número que dejaste para confirmar la fecha de la visita.
+            {pending
+              ? "Te contactaremos por WhatsApp o llamada para confirmar la superficie y el tipo de losa antes de agendar."
+              : "Te contactaremos por WhatsApp o llamada al número que dejaste para confirmar la fecha de la visita."}
           </p>
           {folio && (
             <p className="mb-6 text-base text-steel-light">
@@ -34,7 +37,7 @@ export default async function GraciasPage({ searchParams }: Props) {
             </p>
           )}
           <ol className="mb-8 ml-5 list-decimal space-y-2 text-sm leading-relaxed text-industrial-300">
-            <li>Te confirmamos por WhatsApp o llamada la fecha y la hora de la revisión.</li>
+            <li>{pending ? "Confirmamos que tu azotea cumple: losa de concreto de 100 m² o más." : "Te confirmamos por WhatsApp o llamada la fecha y la hora de la revisión."}</li>
             <li>Visitamos el inmueble y revisamos la losa por arriba y por abajo.</li>
             <li>Te entregamos la Ficha de Hallazgos. Se queda contigo, contrates o no.</li>
           </ol>

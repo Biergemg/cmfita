@@ -16,17 +16,20 @@ import { newEventId, trackLead } from "@/lib/analytics";
 import { trackFunnel } from "@/lib/funnel";
 import { captureFbclid, currentFbclid, writeFbcCookie } from "@/lib/meta-click";
 import { contactEmail, contactPhone, getWhatsappUrl } from "@/lib/site";
+import { PROPERTY_TYPES, ROOFS, SIZES, isRejected, qualify } from "@/lib/qualification";
 import { submitLead } from "@/lib/submit-lead";
 
-// Solicitud de revisión: inmueble, superficie, persona y WhatsApp; situación, empresa y correo opcionales.
+// Solicitud de revisión en dos pasos: primero el filtro (inmueble, losa, superficie) y solo si pasa, los datos de contacto.
+// Solo las solicitudes calificadas cuentan como conversión (Pixel y GA4); las pendientes de confirmar no.
 // Solo cuando el servidor confirma que quedó guardada se cuenta la conversión, se abre WhatsApp con el folio y se pasa a
 // la página de gracias. Si falla, se reintenta y se ofrece mandar los datos por WhatsApp.
 // Si falta un dato, se indica cuál y no se envía. Antes del formulario no hay WhatsApp.
 const DRAFT_KEY = "imperpre-solicitud";
 type Draft = {
   propertyType?: string;
+  roof?: string;
   active?: string;
-  size: (typeof valuation.sizes)[number] | undefined;
+  size: string | undefined;
   company: string;
   who: string;
   phone: string;
@@ -53,6 +56,7 @@ function writeDraft(draft: Draft | null): void {
 
 export function Valuation() {
   const [propertyType, setPropertyType] = useState<string>();
+  const [roof, setRoof] = useState<string>();
   const [active, setActive] = useState<string>();
   const [size, setSize] = useState<string>();
   const [company, setCompany] = useState("");
@@ -75,9 +79,12 @@ export function Valuation() {
     const saved = readDraft();
     if (!saved) return;
     const frame = requestAnimationFrame(() => {
-      setPropertyType(saved.propertyType);
+      // Un borrador de la versión anterior puede traer opciones que ya no existen.
+      const known = (list: readonly string[], v?: string) => (v && list.includes(v) ? v : undefined);
+      setPropertyType(known(PROPERTY_TYPES, saved.propertyType));
+      setRoof(known(ROOFS, saved.roof));
       setActive(saved.active);
-      setSize(saved.size);
+      setSize(known(SIZES, saved.size));
       setCompany(saved.company);
       setWho(saved.who);
       setPhone(saved.phone);
@@ -103,14 +110,22 @@ export function Valuation() {
     return () => observer.disconnect();
   }, []);
 
-  const input = { propertyType, active, size, company: company.trim(), who: who.trim(), phone: phone.trim(), email: email.trim() };
+  const input = { propertyType, roof, active, size, company: company.trim(), who: who.trim(), phone: phone.trim(), email: email.trim() };
   const missing = missingAnswers(input);
+  const rejected = isRejected(input);
+  const answered = Boolean(propertyType && roof && size);
+  const open = answered && !rejected;
+  const status = qualify(input);
   const isMissing = (id: string) => (tried && missing.some((m) => m.id === id) ? true : undefined);
 
   useEffect(() => {
-    if (propertyType || active || size || company || who || phone || email)
-      writeDraft({ propertyType, active, size, company, who, phone, email, attempt: attempt.current });
-  }, [propertyType, active, size, company, who, phone, email]);
+    if (propertyType || roof || active || size || company || who || phone || email)
+      writeDraft({ propertyType, roof, active, size, company, who, phone, email, attempt: attempt.current });
+  }, [propertyType, roof, active, size, company, who, phone, email]);
+
+  useEffect(() => {
+    if (rejected) trackFunnel("form_disqualified");
+  }, [rejected]);
 
   const onStart = () => {
     if (started.current) return;
@@ -119,7 +134,7 @@ export function Valuation() {
   };
 
   const onSend = async () => {
-    if (sendingRef.current) return;
+    if (sendingRef.current || !open) return;
     if (missing.length) {
       setTried(true);
       trackFunnel("form_invalid", missing.map((m) => m.id).join(","));
@@ -142,7 +157,7 @@ export function Valuation() {
     if (attempt.current?.key !== key) attempt.current = { key, eventId: newEventId() };
     // El mismo id va al Pixel y a la API de conversiones para que Meta cuente un solo Lead.
     const { eventId } = attempt.current;
-    writeDraft({ propertyType, active, size, company, who, phone, email, attempt: attempt.current });
+    writeDraft({ propertyType, roof, active, size, company, who, phone, email, attempt: attempt.current });
 
     const result = await submitLead({ ...input, page: window.location.pathname, utm, eventId, consent: true });
     if (!result.ok) {
@@ -154,12 +169,16 @@ export function Valuation() {
       return;
     }
     writeDraft(null);
-    // Solo se cuenta la conversión cuando la solicitud quedó guardada.
-    trackLead("valoracion", eventId);
+    // Solo se cuenta la conversión cuando la solicitud quedó guardada y está calificada.
+    const qualified = status === "calificada";
+    if (qualified) trackLead("valoracion", eventId);
     trackFunnel("lead_saved");
     // Si el navegador bloquea la pestaña, la página de gracias tiene el mismo botón.
     window.open(getWhatsappUrl(whatsappMessage(result.folio)), "_blank", "noopener,noreferrer");
-    router.push(isFolio(result.folio) ? `/es/gracias?folio=${result.folio}` : "/es/gracias");
+    const query = new URLSearchParams();
+    if (isFolio(result.folio)) query.set("folio", result.folio);
+    if (!qualified) query.set("revision", "1");
+    router.push(query.size ? `/es/gracias?${query}` : "/es/gracias");
   };
 
   return (
@@ -194,6 +213,18 @@ export function Valuation() {
           </fieldset>
 
           <fieldset className={styles.fieldset}>
+            <legend className={styles.legend}>{valuation.roofLegend}</legend>
+            <div className={styles.seg}>
+              {valuation.roofs.map((o, i) => (
+                <span key={o} className={styles.opt}>
+                  <input type="radio" name="imp-roof" id={`imp-r-${i}`} checked={roof === o} onChange={() => setRoof(o)} />
+                  <label htmlFor={`imp-r-${i}`}>{o}</label>
+                </span>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className={styles.fieldset}>
             <legend className={styles.legend}>{valuation.sizeLegend}</legend>
             <div className={styles.seg}>
               {valuation.sizes.map((o, i) => (
@@ -205,6 +236,19 @@ export function Valuation() {
             </div>
           </fieldset>
 
+          {rejected ? (
+            <div className={styles.scopeNote} role="status">
+              <h3>{valuation.rejectedTitle}</h3>
+              <p>{valuation.rejected}</p>
+            </div>
+          ) : (
+            <p className={styles.fine} role="status">
+              {!answered ? valuation.stepNote : status === "por_confirmar" ? valuation.pendingNote : ""}
+            </p>
+          )}
+
+          {open && (
+            <>
           <fieldset className={styles.fieldset}>
             <legend className={styles.legend}>{valuation.situationLegend}</legend>
             <div className={styles.seg}>
@@ -274,8 +318,11 @@ export function Valuation() {
             <h3>{valuation.incentiveTitle}</h3>
             <p>{valuation.incentive}</p>
           </div>
+            </>
+          )}
         </div>
 
+        {open && (
         <div className={styles.preview}>
           {tried && missing.length > 0 && (
             <div className={styles.formError} role="alert" tabIndex={-1} ref={errRef}>
@@ -306,6 +353,7 @@ export function Valuation() {
             <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
           </p>
         </div>
+        )}
       </form>
     </section>
   );

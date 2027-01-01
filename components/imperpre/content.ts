@@ -1,7 +1,8 @@
+import { PROPERTY_TYPES, ROOFS, SIZES } from "@/lib/qualification";
 import { contactEmail, contactPhone } from "@/lib/site";
 
 // Texto de la landing de Imperpre para empresas e instituciones (B2B). Alcance: solo losa de concreto y solo membrana
-// prefabricada termofusionada. Mercado prioritario: empresas e instituciones; casas cuando el sistema aplica. Sin lámina en esta página. La página vende solo la revisión técnica (el diagnóstico).
+// prefabricada termofusionada. Mercado exclusivo: empresas, escuelas, plazas, oficinas, bodegas y naves de 100 m² o más. Sin lámina en esta página. La página vende solo la revisión técnica (el diagnóstico).
 // Recorrido: reconocer la situación, entender por qué el agua no gotea donde entra, la oferta, obras, solicitar la revisión;
 // después, cómo se corrige y preguntas frecuentes (niveles de membrana y garantía van ahí).
 // No se publican marcas, clientes ni metros ejecutados.
@@ -19,7 +20,7 @@ export const nav = [
 export const hero = {
   kicker: "Para escuelas, plazas, oficinas, bodegas y naves en Tampico, Ciudad Madero y Altamira",
   title: "Impermeabilización con membrana prefabricada: primero encontramos por dónde entra el agua.",
-  body: "Nuestra especialidad es la membrana prefabricada termofusionada para losas de concreto. Revisamos sin costo la de tu inmueble y te entregamos una Ficha de Hallazgos con fotos por zona: por dónde entra el agua, qué requiere atención y qué conviene hacer.",
+  body: "Nuestra especialidad es la membrana prefabricada termofusionada para losas de concreto. Para empresas e instituciones con losa de 100 m² o más, revisamos sin costo y te entregamos una Ficha de Hallazgos con fotos por zona: por dónde entra el agua, qué requiere atención y qué conviene hacer.",
   primary: CTA,
   secondary: "Ver qué incluye",
   note: "La ficha se queda contigo, contrates o no.",
@@ -81,7 +82,7 @@ export const offer = {
   season: "Una azotea mojada no se impermeabiliza bien, por eso conviene revisarla en meses secos, antes de la temporada de lluvias.",
   cta: CTA,
   eligibility:
-    "Para escuelas, plazas comerciales, empresas, oficinas, bodegas y naves en Tampico, Ciudad Madero y Altamira. Revisamos azoteas de losa de concreto. También atendemos casas cuando este sistema aplica.",
+    "Para escuelas, plazas comerciales, empresas, oficinas, bodegas y naves en Tampico, Ciudad Madero y Altamira. La revisión sin costo es solo para azoteas de losa de concreto de 100 m² o más; no aplica a casas ni vivienda.",
 };
 
 export const method = {
@@ -146,17 +147,23 @@ export const works = {
 
 export const faqTitle = "Antes de solicitar la revisión";
 
-// Solicitud: inmueble, superficie, persona y WhatsApp son obligatorios; situación, empresa y correo son opcionales.
-// Ninguna respuesta pide conocimientos técnicos ni rechaza la solicitud; sirven para priorizar el seguimiento.
+// Solicitud en dos pasos. Primero el filtro (inmueble, losa y superficie, ver lib/qualification); solo si pasa aparecen
+// los datos de contacto: persona y WhatsApp obligatorios; situación, empresa y correo opcionales.
 export const valuation = {
   title: "Solicita la revisión técnica de tu azotea",
-  intro: "Déjanos tus datos y te confirmamos la fecha de la visita por WhatsApp o llamada.",
+  intro: "Solo para empresas e instituciones con losa de concreto de 100 m² o más. Responde tres preguntas antes de dejar tus datos.",
+  roofLegend: "¿La azotea es de losa de concreto?",
+  roofs: ROOFS,
+  pendingNote: "Puedes enviar tus datos. Antes de agendar confirmamos la superficie y el tipo de losa.",
+  stepNote: "Responde inmueble, losa y superficie para continuar.",
+  rejectedTitle: "La revisión sin costo no aplica a este inmueble",
+  rejected: "Es solo para empresas, escuelas, plazas comerciales, oficinas, bodegas y naves con losa de concreto de 100 m² o más. No atendemos casas ni vivienda en este programa.",
   typeLegend: "¿Qué inmueble es?",
-  types: ["Escuela", "Plaza o local", "Oficinas", "Bodega o nave", "Casa", "Otro"],
+  types: PROPERTY_TYPES,
   situationLegend: "¿Qué está pasando? (opcional)",
   situations: ["Hay filtraciones", "Ya se reparó y volvió", "Quiero prevenir o presupuestar"],
   sizeLegend: "Superficie aproximada de la azotea",
-  sizes: ["Menos de 100 m²", "100 a 300 m²", "300 a 1,000 m²", "Más de 1,000 m²", "No lo sé"],
+  sizes: SIZES,
   companyLabel: "Empresa o institución (si aplica)",
   companyPlaceholder: "Nombre de la empresa o escuela",
   whoLabel: "Nombre de la persona responsable",
@@ -183,6 +190,7 @@ export const valuation = {
 
 export type ValuationInput = {
   propertyType?: string;
+  roof?: string;
   active?: string;
   size?: string;
   company: string;
@@ -197,6 +205,7 @@ export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v
 export function missingAnswers(input: ValuationInput): Array<{ id: string; label: string }> {
   const out: Array<{ id: string; label: string }> = [];
   if (!input.propertyType) out.push({ id: "imp-t-0", label: "tipo de inmueble" });
+  if (!input.roof) out.push({ id: "imp-r-0", label: "tipo de losa" });
   if (!input.size) out.push({ id: "imp-z-0", label: "superficie aproximada" });
   if (!input.who.trim()) out.push({ id: "imp-who", label: "nombre de la persona responsable" });
   if ((input.phone ?? "").replace(/\D/g, "").length < 10) out.push({ id: "imp-phone", label: "número de WhatsApp (10 dígitos)" });
@@ -219,6 +228,7 @@ export const fallbackWhatsappMessage = (input: ValuationInput) =>
     `Nombre: ${input.who}`,
     ...(input.company ? [`Empresa: ${input.company}`] : []),
     `Inmueble: ${input.propertyType ?? "N/D"}`,
+    `Losa de concreto: ${input.roof ?? "N/D"}`,
     `Superficie: ${input.size ?? "N/D"}`,
     ...(input.active ? [`Situación: ${input.active}`] : []),
     `WhatsApp: ${input.phone ?? "N/D"}`,

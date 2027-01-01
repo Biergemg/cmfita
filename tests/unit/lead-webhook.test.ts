@@ -30,9 +30,9 @@ const fitaLead = {
 const imperpreLead = {
   company: 'Bodegas Prueba',
   who: 'Ana, gerente de mantenimiento',
-  propertyType: 'Nave industrial o bodega',
+  propertyType: 'Bodega o nave',
   municipality: 'Tampico',
-  roof: 'Losa de concreto',
+  roof: 'Sí',
   size: '300 a 1,000 m²',
   active: 'Sí, hay goteras ahora',
 };

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { cleanFbclid } from "@/lib/meta-click";
 
 // Solicitud de revisión técnica de Imperpre. Mismos campos que el formulario de la landing (components/imperpre/Valuation).
-// Los campos de inmueble, municipio, azotea y goteras ya no se preguntan; se aceptan para no perder solicitudes de versiones anteriores.
+// Inmueble, losa (roof) y superficie deciden el filtro en el servidor (lib/qualification).
 const answer = z.string().trim().max(80).optional().or(z.literal(""));
 
 export const imperpreLeadSchema = z.object({
@@ -18,7 +18,6 @@ export const imperpreLeadSchema = z.object({
   roof: answer,
   size: answer,
   active: answer,
-  outOfScope: z.boolean().optional(),
   page: z.string().trim().max(200).optional(),
   utm: z
     .record(z.string(), z.string())

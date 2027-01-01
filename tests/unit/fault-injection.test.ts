@@ -8,7 +8,7 @@ import { submitLead } from '@/lib/submit-lead';
 
 vi.mock('resend', () => ({ Resend: class { emails = { send: vi.fn() }; } }));
 
-const lead = { company: '', who: 'Persona de Prueba', phone: '000 000 0000', size: '300 a 1,000 m²', page: '/es', eventId: 'evento-de-prueba-1', consent: true };
+const lead = { propertyType: 'Bodega o nave', roof: 'Sí', company: '', who: 'Persona de Prueba', phone: '000 000 0000', size: '300 a 1,000 m²', page: '/es', eventId: 'evento-de-prueba-1', consent: true };
 const PROD = 'imperpre.cmfita.com';
 let ip = 0;
 function post(body: unknown, { host = PROD, headers = {} }: { host?: string; headers?: Record<string, string> } = {}) {
@@ -79,8 +79,41 @@ describe('/api/lead ante fallos', () => {
     expect(sent).toEqual([lead.eventId, lead.eventId]);
   });
 
-  it('acepta casa sin empresa ni correo', async () => {
-    expect((await call(post(lead))).status).toBe(200);
+  it.each([
+    ['casa', { propertyType: 'Casa o vivienda' }],
+    ['casa con el nombre anterior', { propertyType: 'Casa' }],
+    ['otro inmueble', { propertyType: 'Otro' }],
+    ['sin tipo', { propertyType: '' }],
+    ['menos de 100 m²', { size: 'Menos de 100 m²' }],
+    ['sin superficie', { size: '' }],
+    ['superficie inventada', { size: '20 m²' }],
+    ['sin losa', { roof: 'No' }],
+    ['marcada como calificada por el cliente', { propertyType: 'Casa o vivienda', qualified: true, outOfScope: false }],
+  ])('descarta %s: 422, sin hoja, sin correo y sin Meta', async (_name, extra) => {
+    const r = await call(post({ ...lead, ...extra }));
+    expect(r.status).toBe(422);
+    expect(r.json).toEqual({ ok: false, error: 'not_qualified' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['no sabe la superficie', { size: 'No lo sé' }],
+    ['no sabe la losa', { roof: 'No lo sé' }],
+    ['página anterior sin pregunta de losa', { roof: '' }],
+  ])('%s: se guarda como por confirmar y no manda Lead', async (_name, extra) => {
+    const r = await call(post({ ...lead, ...extra }));
+    expect(r.status).toBe(200);
+    expect(r.json.qualified).toBe(false);
+    const sheet = JSON.parse(fetchMock.mock.calls[0]![1].body);
+    expect(sheet.fields.fueraDeAlcance).toBe('por confirmar');
+    expect(sheet.subject).toContain('[POR CONFIRMAR]');
+    expect(fetchMock.mock.calls.some(isMeta)).toBe(false);
+  });
+
+  it('calificada sin empresa ni correo: se guarda y manda un Lead', async () => {
+    const r = await call(post(lead));
+    expect(r.json.qualified).toBe(true);
+    expect(fetchMock.mock.calls.filter(isMeta)).toHaveLength(1);
   });
 
   it('un fbclid de 600 caracteres llega completo a la hoja y a Meta', async () => {
